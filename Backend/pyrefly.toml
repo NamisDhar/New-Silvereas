@@ -1,0 +1,8 @@
+project-includes = [
+    "**/*.py*",
+    "**/*.ipynb",
+]
+python-interpreter-path = "C:/Users/namis/AppData/Local/Programs/Python/Python314/python.exe"
+[errors]
+unexpected-keyword = false
+missing-attribute = false

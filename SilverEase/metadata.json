@@ -1,0 +1,6 @@
+{
+  "name": "SilverEase - Senior Medication & Caregiver Companion",
+  "description": "Elderly & Senior-Focused Medication Adherence & Caregiver Sync System with dedicated Patient & Caretaker Portals, Home dashboard, About, Contact Us, More Details guides, WebRTC camera verification, and Web Speech voice recognition.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
