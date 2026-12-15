@@ -10,10 +10,10 @@ const API = (() => {
         return `${window.location.origin}/api`;
       }
     }
-    return 'http://localhost:5000/api';
+    return 'http://127.0.0.1:5000/api';
   };
 
-  const API_URL = getBaseUrl();
+  let API_URL = getBaseUrl();
 
   const getToken = () => {
     try {
@@ -65,9 +65,25 @@ const API = (() => {
     }
 
     try {
-      const response = await fetch(url, config);
+      let response;
+      try {
+        response = await fetch(url, config);
+      } catch (netErr) {
+        // Retry once against localhost if 127.0.0.1 failed (or vice versa)
+        const altBase = API_URL.includes('127.0.0.1')
+          ? API_URL.replace('127.0.0.1', 'localhost')
+          : API_URL.includes('localhost')
+            ? API_URL.replace('localhost', '127.0.0.1')
+            : null;
+        if (altBase) {
+          response = await fetch(`${altBase}${endpoint}`, config);
+          API_URL = altBase;
+        } else {
+          throw netErr;
+        }
+      }
       const contentType = response.headers.get('content-type') || '';
-      
+
       if (contentType.includes('text/csv')) {
         return await response.text();
       }
@@ -82,6 +98,11 @@ const API = (() => {
       }
       return data;
     } catch (err) {
+      if (err instanceof TypeError || (err && /failed to fetch|networkerror|load failed/i.test(err.message))) {
+        const msg = `Cannot reach the SilverEase backend server (${API_URL}). Please start the backend server (Backend/start_server.bat) and open http://127.0.0.1:5000.`;
+        console.warn(`[SilverEase API] ${options.method || 'GET'} ${endpoint} network error:`, msg);
+        throw new Error(msg);
+      }
       console.warn(`[SilverEase API] ${options.method || 'GET'} ${endpoint} failed:`, err.message);
       throw err;
     }

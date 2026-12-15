@@ -2551,7 +2551,7 @@
 
     // Synchronize data strictly for the currently authenticated user
     async function refreshBackendData() {
-      if (!state.backendConnected || !state.isAuthenticated || !state.currentUser) {
+      if (!state.isAuthenticated || !state.currentUser) {
         state.patients = [];
         state.familyMembers = [];
         state.schedulesByPatient = {};

@@ -1,8 +1,15 @@
-$pythonPath = "$env:LOCALAPPDATA\Programs\Python\Python314\python.exe"
+Set-Location -Path $PSScriptRoot
 
-if (Test-Path $pythonPath) {
+$pythonCandidates = @(
+    "$env:LOCALAPPDATA\Python\pythoncore-3.14-64\python.exe",
+    "$env:LOCALAPPDATA\Programs\Python\Python314\python.exe"
+)
+
+$foundPython = $pythonCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+
+if ($foundPython) {
     Write-Host "Starting SilverEase Backend with Python 3.14..." -ForegroundColor Green
-    & $pythonPath app.py
+    & $foundPython app.py
 } elseif (Get-Command py -ErrorAction SilentlyContinue) {
     Write-Host "Starting SilverEase Backend with py launcher..." -ForegroundColor Green
     py app.py

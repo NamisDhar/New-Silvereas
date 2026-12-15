@@ -7,13 +7,16 @@ echo   Starting SilverEase Backend Server (Flask)
 echo ========================================================
 echo.
 
-REM Check if python in AppData exists
+if exist "%LOCALAPPDATA%\Python\pythoncore-3.14-64\python.exe" (
+    "%LOCALAPPDATA%\Python\pythoncore-3.14-64\python.exe" app.py
+    goto end
+)
+
 if exist "%LOCALAPPDATA%\Programs\Python\Python314\python.exe" (
     "%LOCALAPPDATA%\Programs\Python\Python314\python.exe" app.py
     goto end
 )
 
-REM Fallback to py or python in PATH
 where py >nul 2>nul
 if %ERRORLEVEL% equ 0 (
     py app.py
