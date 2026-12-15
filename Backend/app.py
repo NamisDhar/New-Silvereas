@@ -51,13 +51,28 @@ from models import (
 )
 from auth import create_token, login_required
 
-load_dotenv()
+_BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+load_dotenv(os.path.join(_BASE_DIR, "..", ".env"))
+load_dotenv(os.path.join(_BASE_DIR, ".env"))
+
+
+def _normalize_database_url(url: str) -> str:
+    """Normalize Postgres URLs for SQLAlchemy + psycopg v3."""
+    if not url:
+        return "sqlite:///silverease.db"
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://"):]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://"):]
+    return url
 
 
 def _ensure_db_schema():
     """Ensure newly added columns exist in existing SQLite databases."""
     try:
         engine = db.engine
+        if engine.dialect.name != "sqlite":
+            return
         with engine.connect() as conn:
             result = conn.execute(db.text("PRAGMA table_info(family_members)"))
             existing_cols = {row[1] for row in result.fetchall()}
@@ -84,9 +99,10 @@ def create_app(config_override=None):
     app = Flask(__name__)
 
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-secret-change-me")
-    app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
-        "DATABASE_URL", "sqlite:///silverease.db"
+    db_uri = _normalize_database_url(
+        os.environ.get("DATABASE_URL", "sqlite:///silverease.db").strip()
     )
+    app.config["SQLALCHEMY_DATABASE_URI"] = db_uri
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     app.config["JWT_EXPIRES_HOURS"] = os.environ.get("JWT_EXPIRES_HOURS", 12)
     app.config["ADMIN_API_KEY"] = os.environ.get("ADMIN_API_KEY", "").strip()
@@ -95,6 +111,13 @@ def create_app(config_override=None):
 
     if config_override:
         app.config.update(config_override)
+
+    final_uri = app.config.get("SQLALCHEMY_DATABASE_URI", "")
+    if final_uri.startswith("postgresql"):
+        app.config.setdefault(
+            "SQLALCHEMY_ENGINE_OPTIONS",
+            {"pool_pre_ping": True, "pool_recycle": 300},
+        )
 
     origins = os.environ.get("CORS_ORIGINS", "*")
     CORS(app, resources={r"/api/*": {"origins": origins}})

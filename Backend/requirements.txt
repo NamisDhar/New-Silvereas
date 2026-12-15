@@ -5,3 +5,4 @@ PyJWT==2.9.0
 python-dotenv==1.0.1
 types-Flask-Cors>=6.0.0
 gunicorn==27.0.1
+psycopg[binary]>=3.2.0
