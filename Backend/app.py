@@ -15,6 +15,7 @@ Run locally:
 The API listens on http://localhost:5000 by default. See README.md for
 the full endpoint list and example requests.
 """
+import hmac
 import os
 import random
 import json
@@ -27,10 +28,11 @@ from datetime import datetime, timedelta, timezone
 
 logger = logging.getLogger("silverease")
 
-from flask import Flask, request, jsonify, g, send_from_directory, Response
+from flask import Flask, request, jsonify, g, send_from_directory, Response, current_app
 from flask_cors import CORS
 from dotenv import load_dotenv
 from sqlalchemy import func, desc
+from werkzeug.security import generate_password_hash, check_password_hash
 
 from models import (
     db,
@@ -63,10 +65,17 @@ def _ensure_db_schema():
                 if "email" not in existing_cols:
                     conn.execute(db.text("ALTER TABLE family_members ADD COLUMN email VARCHAR(120)"))
                 if "pin" not in existing_cols:
-                    conn.execute(db.text("ALTER TABLE family_members ADD COLUMN pin VARCHAR(64)"))
+                    conn.execute(db.text("ALTER TABLE family_members ADD COLUMN pin VARCHAR(255)"))
                 if "created_at" not in existing_cols:
                     conn.execute(db.text("ALTER TABLE family_members ADD COLUMN created_at DATETIME"))
-                conn.commit()
+                if "owner_caregiver_id" not in existing_cols:
+                    conn.execute(db.text("ALTER TABLE family_members ADD COLUMN owner_caregiver_id VARCHAR(40)"))
+
+            p_result = conn.execute(db.text("PRAGMA table_info(patients)"))
+            p_cols = {row[1] for row in p_result.fetchall()}
+            if p_cols and "caregiver_id" not in p_cols:
+                conn.execute(db.text("ALTER TABLE patients ADD COLUMN caregiver_id VARCHAR(40)"))
+            conn.commit()
     except Exception as e:
         logger.debug("Schema check warning: %s", e)
 
@@ -80,9 +89,8 @@ def create_app(config_override=None):
     )
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     app.config["JWT_EXPIRES_HOURS"] = os.environ.get("JWT_EXPIRES_HOURS", 12)
-    app.config["CAREGIVER_PIN"] = os.environ.get("CAREGIVER_PIN", "").strip()
-    app.config["NURSE_PIN"] = os.environ.get("NURSE_PIN", "").strip()
-    app.config["ENABLE_VISITOR_TRACKING"] = os.environ.get("ENABLE_VISITOR_TRACKING", "1") == "1"
+    app.config["ADMIN_API_KEY"] = os.environ.get("ADMIN_API_KEY", "").strip()
+    app.config["ENABLE_VISITOR_TRACKING"] = os.environ.get("ENABLE_VISITOR_TRACKING", "0") == "1"
     app.json.sort_keys = False
 
     if config_override:
@@ -298,13 +306,6 @@ def setup_request_tracking(app):
 
 
 # ---------------------------------------------------------------------------
-# Demo data seeding (disabled - no hardcoded demo credentials)
-# ---------------------------------------------------------------------------
-def _seed_demo_data(app=None):
-    pass
-
-
-# ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
 def gen_otp() -> str:
@@ -315,10 +316,104 @@ def bad_request(msg, code=400):
     return jsonify({"error": msg}), code
 
 
+def normalize_phone(phone: str) -> str:
+    if not phone:
+        return ""
+    return re.sub(r"[^\d+]", "", phone.strip())
+
+
+def hash_secret(secret: str) -> str:
+    return generate_password_hash(secret)
+
+
+def verify_secret(stored_value: str, candidate: str) -> bool:
+    if not stored_value or not candidate:
+        return False
+    if stored_value.startswith(("scrypt:", "pbkdf2:")):
+        return check_password_hash(stored_value, candidate)
+    return hmac.compare_digest(stored_value, candidate)
+
+
+def find_patient_by_phone(phone: str):
+    cleaned = (phone or "").strip()
+    if not cleaned:
+        return None
+    patient = Patient.query.filter_by(phone=cleaned).first()
+    if patient:
+        return patient
+    norm = normalize_phone(cleaned)
+    if not norm:
+        return None
+    for p in Patient.query.all():
+        if normalize_phone(p.phone) == norm:
+            return p
+    return None
+
+
+def find_caregiver_by_identifier(identifier: str):
+    clean_val = (identifier or "").strip()
+    if not clean_val:
+        return None
+    member = FamilyMember.query.filter(
+        FamilyMember.pin.isnot(None),
+        FamilyMember.email.ilike(clean_val),
+    ).first()
+    if member:
+        return member
+    member = FamilyMember.query.filter(
+        FamilyMember.pin.isnot(None),
+        FamilyMember.phone == clean_val,
+    ).first()
+    if member:
+        return member
+    norm = normalize_phone(clean_val)
+    if norm:
+        for m in FamilyMember.query.filter(FamilyMember.pin.isnot(None)).all():
+            if m.phone and normalize_phone(m.phone) == norm:
+                return m
+    return None
+
+
 def get_patient_or_404(patient_id):
     if not patient_id:
         return None
     return db.session.get(Patient, str(patient_id))
+
+
+def get_authorized_patient(patient_id, require_caregiver=False):
+    """Fetch a patient and enforce strict per-account ownership."""
+    patient = get_patient_or_404(patient_id)
+    if not patient:
+        return None, bad_request("Patient not found.", 404)
+
+    user = g.current_user
+    role = user.get("role")
+    sub = user.get("sub")
+
+    if require_caregiver:
+        if role != "caregiver" or not patient.caregiver_id or patient.caregiver_id != sub:
+            return None, bad_request("You do not have access to this patient's records.", 403)
+        return patient, None
+
+    if role == "patient":
+        if sub != patient.id:
+            return None, bad_request("You may only access your own records.", 403)
+        return patient, None
+
+    if role == "caregiver":
+        if not patient.caregiver_id or patient.caregiver_id != sub:
+            return None, bad_request("You do not have access to this patient's records.", 403)
+        return patient, None
+
+    return None, bad_request("You do not have access to this resource.", 403)
+
+
+def require_admin_key():
+    admin_key = (current_app.config.get("ADMIN_API_KEY") or "").strip()
+    provided = (request.headers.get("X-Admin-Key") or "").strip()
+    if not admin_key or not hmac.compare_digest(provided, admin_key):
+        return bad_request("Administrator access is required for this resource.", 403)
+    return None
 
 
 def recompute_adherence(patient_id):
@@ -391,37 +486,20 @@ def register_routes(app):
     # ------------------------------------------------------------------
     @app.post("/api/auth/otp/send")
     def send_login_otp():
-        """Send verification OTP directly to the user's phone number."""
+        """Send verification OTP to a registered patient's phone via configured SMS gateway."""
         data = request.get_json(force=True, silent=True) or {}
         phone = (data.get("phone") or "").strip()
-        patient_id = (data.get("patientId") or "").strip()
 
-        if not phone and not patient_id:
-            return bad_request("Please provide a phone number.")
+        if not phone:
+            return bad_request("Please provide your registered phone number.")
 
-        patient = None
-        if phone:
-            patient = Patient.query.filter_by(phone=phone).first()
-            if not patient:
-                # Auto-register patient for the entered phone number
-                last_four = phone[-4:] if len(phone) >= 4 else phone
-                patient = Patient(
-                    name=f"Patient ({last_four})",
-                    phone=phone,
-                    caretaker_phone=phone,
-                    passcode=f"{random.randint(1000, 9999)}",
-                )
-                db.session.add(patient)
-                db.session.commit()
-        elif patient_id:
-            patient = db.session.get(Patient, patient_id)
-            if not patient:
-                return bad_request("Patient not found.", 404)
-            phone = patient.phone
+        patient = find_patient_by_phone(phone)
+        if not patient:
+            return bad_request("Patient account not found. Please ask your caretaker to register you.", 404)
 
         code = gen_otp()
         otp = OtpCode(
-            phone=phone,
+            phone=patient.phone,
             code=code,
             purpose="login",
             patient_id=patient.id,
@@ -430,17 +508,17 @@ def register_routes(app):
         db.session.add(otp)
         db.session.commit()
 
-        # Send SMS via real gateway if configured
-        sms_sent = send_sms(phone, f"Your SilverEase verification code is {code}. Valid for 5 minutes.")
+        sms_sent = send_sms(patient.phone, f"Your SilverEase verification code is {code}. Valid for 5 minutes.")
+        if not sms_sent:
+            return bad_request(
+                "SMS verification is not configured on this server. Please sign in using your phone number and 4-digit passcode.",
+                503,
+            )
 
         return jsonify(
             {
-                "message": f"Verification code sent to {phone}",
-                "patientId": patient.id,
-                "patientName": patient.name,
-                "phone": phone,
-                "simulatedOtp": code if not sms_sent else None,
-                "smsSent": sms_sent,
+                "message": "Verification code sent to your registered phone.",
+                "smsSent": True,
                 "expiresInSeconds": 300,
             }
         )
@@ -450,22 +528,21 @@ def register_routes(app):
         data = request.get_json(force=True, silent=True) or {}
         code = (data.get("code") or "").strip()
         phone = (data.get("phone") or "").strip()
-        patient_id = (data.get("patientId") or "").strip()
 
-        if not code:
-            return bad_request("Please enter the 6-digit verification code.")
+        if not phone or not code:
+            return bad_request("Please enter your registered phone number and 6-digit verification code.")
 
-        patient = None
-        if phone:
-            patient = Patient.query.filter_by(phone=phone).first()
-        elif patient_id:
-            patient = db.session.get(Patient, patient_id)
-        query = OtpCode.query.filter_by(code=code, purpose="login", consumed=False)
-        if phone:
-            query = query.filter_by(phone=phone)
-        elif patient_id:
-            query = query.filter_by(patient_id=patient_id)
-        otp = query.order_by(OtpCode.created_at.desc()).first()
+        patient = find_patient_by_phone(phone)
+        if not patient:
+            return bad_request("Incorrect or expired OTP code.", 401)
+
+        otp = (
+            OtpCode.query.filter_by(
+                code=code, purpose="login", patient_id=patient.id, consumed=False
+            )
+            .order_by(OtpCode.created_at.desc())
+            .first()
+        )
 
         if not otp:
             return bad_request("Incorrect or expired OTP code.", 401)
@@ -479,13 +556,6 @@ def register_routes(app):
             return bad_request("This OTP code has expired. Please request a new one.", 401)
 
         otp.consumed = True
-        if not patient and otp.patient_id:
-            patient = db.session.get(Patient, otp.patient_id)
-        if not patient and otp.phone:
-            patient = Patient.query.filter_by(phone=otp.phone).first()
-
-        if not patient:
-            return bad_request("Patient not found.", 404)
         db.session.commit()
 
         token = create_token({"sub": patient.id, "role": "patient", "name": patient.name})
@@ -498,6 +568,7 @@ def register_routes(app):
                     "role": "patient",
                     "phone": patient.phone,
                 },
+                "patient": patient.to_dict(),
             }
         )
 
@@ -507,17 +578,12 @@ def register_routes(app):
         phone = (data.get("phone") or "").strip()
         passcode = (data.get("passcode") or "").strip()
 
-        if not passcode:
-            return bad_request("Please enter your 4-digit caretaker passcode.")
+        if not phone or not passcode:
+            return bad_request("Please enter both your registered mobile number and 4-digit passcode.")
 
-        if phone:
-            patient = Patient.query.filter_by(phone=phone).first()
-            if not patient or patient.passcode != passcode:
-                return bad_request("Invalid phone number or passcode.", 401)
-        else:
-            patient = Patient.query.filter_by(passcode=passcode).first()
-            if not patient:
-                return bad_request("Invalid passcode.", 401)
+        patient = find_patient_by_phone(phone)
+        if not patient or not verify_secret(patient.passcode, passcode):
+            return bad_request("Invalid mobile number or passcode.", 401)
 
         token = create_token(
             {
@@ -546,70 +612,99 @@ def register_routes(app):
         name = (data.get("name") or "").strip()
         email = (data.get("email") or "").strip().lower()
         phone = (data.get("phone") or "").strip()
-        role = (data.get("role") or "Family Caregiver").strip()
+        role = (data.get("role") or "Family Caretaker").strip()
         pin = (data.get("pin") or "").strip()
         duty = (data.get("duty") or "Medication reminders & daily care").strip()
         parent_name = (data.get("parentName") or "").strip()
         parent_phone = (data.get("parentPhone") or "").strip()
+        parent_passcode = (data.get("parentPasscode") or "").strip()
 
         if not name:
             return bad_request("Please provide your full name.")
         if not email and not phone:
             return bad_request("Please provide an email address or mobile phone number.")
-        if not pin or len(pin) < 4:
-            return bad_request("Please enter a 4-to-6 digit security PIN.")
+        if not pin or not pin.isdigit() or len(pin) < 4 or len(pin) > 6:
+            return bad_request("Please enter a 4-to-6 digit numeric security PIN.")
 
-        # Check if already registered by email or phone
-        member = None
-        if email:
-            member = FamilyMember.query.filter_by(email=email).first()
-        if not member and phone:
-            member = FamilyMember.query.filter_by(phone=phone).first()
+        if parent_name and not parent_phone:
+            return bad_request("Please provide your elder's mobile phone number to create their private profile.")
 
-        if member:
-            member.name = name
-            member.role = role
-            member.pin = pin
-            if phone:
-                member.phone = phone
-            if email:
-                member.email = email
-            if duty:
-                member.duty = duty
-        else:
-            is_first = FamilyMember.query.count() == 0
-            member = FamilyMember(
-                name=name,
-                role=role,
-                phone=phone or "+1 000-0000",
-                email=email or None,
-                pin=pin,
-                duty=duty,
-                alerts=True,
-                is_primary=is_first,
-            )
-            db.session.add(member)
+        # Prevent account takeover: reject duplicate email or phone
+        if email and FamilyMember.query.filter(FamilyMember.email.ilike(email)).first():
+            return bad_request("An account with this email already exists. Please sign in instead.", 409)
+        if phone:
+            norm_phone = normalize_phone(phone)
+            for existing in FamilyMember.query.filter(FamilyMember.pin.isnot(None)).all():
+                if existing.phone and normalize_phone(existing.phone) == norm_phone:
+                    return bad_request("An account with this phone number already exists. Please sign in instead.", 409)
 
-        # Optionally auto-create or link parent/elder if provided
+        if parent_phone and find_patient_by_phone(parent_phone):
+            return bad_request("A patient with this phone number already exists.", 409)
+
+        member_id = gen_id("f")
+        member = FamilyMember(
+            id=member_id,
+            owner_caregiver_id=member_id,
+            name=name,
+            role=role,
+            phone=phone or "",
+            email=email or None,
+            pin=hash_secret(pin),
+            duty=duty,
+            alerts=True,
+            is_primary=True,
+        )
+        db.session.add(member)
+
         linked_patient = None
-        if parent_name or parent_phone:
-            p_phone = parent_phone or (phone + "-parent" if phone else "+1 000-0001")
-            existing_p = Patient.query.filter_by(phone=p_phone).first()
-            if not existing_p:
-                linked_patient = Patient(
-                    name=parent_name or "Senior Patient",
-                    phone=p_phone,
-                    caretaker_phone=phone or member.phone,
-                    passcode=f"{random.randint(1000, 9999)}",
-                )
-                db.session.add(linked_patient)
+        plain_passcode = None
+        if parent_name and parent_phone:
+            plain_passcode = parent_passcode if (parent_passcode.isdigit() and len(parent_passcode) == 4) else f"{random.randint(1000, 9999)}"
+            linked_patient = Patient(
+                caregiver_id=member_id,
+                name=parent_name,
+                phone=parent_phone,
+                caretaker_phone=phone or "",
+                passcode=hash_secret(plain_passcode),
+            )
+            db.session.add(linked_patient)
 
         db.session.commit()
 
         token = create_token({"sub": member.id, "role": "caregiver", "name": member.name, "email": member.email or ""})
+        resp = {
+            "message": "Caregiver account registered successfully.",
+            "token": token,
+            "user": {
+                "id": member.id,
+                "name": member.name,
+                "role": "caregiver",
+                "email": member.email,
+                "phone": member.phone,
+                "relation": member.role,
+            },
+            "linkedPatient": linked_patient.to_dict() if linked_patient else None,
+        }
+        if plain_passcode:
+            resp["generatedPasscode"] = plain_passcode
+        return jsonify(resp), 201
+
+    @app.post("/api/auth/caregiver")
+    def login_caregiver():
+        data = request.get_json(force=True, silent=True) or {}
+        identifier = (data.get("email") or data.get("phone") or "").strip()
+        pin = (data.get("pin") or "").strip()
+
+        if not identifier or not pin:
+            return bad_request("Please enter your email or phone number and security PIN.")
+
+        member = find_caregiver_by_identifier(identifier)
+        if not member or not verify_secret(member.pin, pin):
+            return bad_request("Invalid email/phone or security PIN.", 401)
+
+        token = create_token({"sub": member.id, "role": "caregiver", "name": member.name, "email": member.email or ""})
         return jsonify(
             {
-                "message": "Caregiver account registered successfully.",
                 "token": token,
                 "user": {
                     "id": member.id,
@@ -619,89 +714,12 @@ def register_routes(app):
                     "phone": member.phone,
                     "relation": member.role,
                 },
-                "linkedPatient": linked_patient.to_dict() if linked_patient else None,
-            }
-        ), 201
-
-    @app.post("/api/auth/caregiver")
-    def login_caregiver():
-        data = request.get_json(force=True, silent=True) or {}
-        email = (data.get("email") or "").strip().lower()
-        pin = (data.get("pin") or "").strip()
-
-        if not pin:
-            return bad_request("Please enter your security PIN.")
-
-        # Check against registered FamilyMember records
-        member = None
-        if email:
-            clean_val = email.strip()
-            digits = re.sub(r"\D", "", clean_val)
-            member = FamilyMember.query.filter(
-                (FamilyMember.email.ilike(clean_val)) |
-                (FamilyMember.phone == clean_val) |
-                (FamilyMember.name.ilike(clean_val))
-            ).first()
-
-            if not member and digits and len(digits) >= 7:
-                for m in FamilyMember.query.all():
-                    if m.phone and re.sub(r"\D", "", m.phone).endswith(digits[-7:]):
-                        member = m
-                        break
-        elif pin:
-            member = FamilyMember.query.filter(FamilyMember.pin == pin).first()
-
-        # Validate PIN against individual member PIN or configured fallback PIN
-        valid = False
-        cfg_pin = (app.config.get("CAREGIVER_PIN") or "").strip()
-        if member and member.pin:
-            if member.pin == pin or (cfg_pin and pin == cfg_pin):
-                valid = True
-        elif cfg_pin and pin == cfg_pin:
-            valid = True
-
-        if not valid:
-            return bad_request("Invalid email/phone or security PIN.", 401)
-
-        name = member.name if member else (email.split("@")[0].replace(".", " ").title() if "@" in email else "Family Caretaker")
-        user_id = member.id if member else "c1"
-        token = create_token({"sub": user_id, "role": "caregiver", "name": name, "email": email})
-        return jsonify(
-            {
-                "token": token,
-                "user": {
-                    "id": user_id,
-                    "name": name,
-                    "role": "caregiver",
-                    "email": member.email if member else email,
-                    "phone": member.phone if member else None,
-                    "relation": member.role if member else "Family Caretaker",
-                },
             }
         )
-
 
     @app.post("/api/auth/nurse")
     def login_nurse():
-        data = request.get_json(force=True, silent=True) or {}
-        pin = (data.get("pin") or "").strip()
-
-        nurse_pin = (app.config.get("NURSE_PIN") or "").strip()
-        if not nurse_pin or pin != nurse_pin:
-            return bad_request("Invalid PIN.", 401)
-
-        nurse_name = os.environ.get("NURSE_NAME", "Duty Nurse")
-        token = create_token({"sub": "n1", "role": "nurse", "name": nurse_name})
-        return jsonify(
-            {
-                "token": token,
-                "user": {
-                    "id": "n1",
-                    "name": nurse_name,
-                    "role": "nurse",
-                },
-            }
-        )
+        return bad_request("Shared nurse portal access is disabled for individual data privacy.", 410)
 
     @app.get("/api/auth/me")
     @login_required()
@@ -714,7 +732,7 @@ def register_routes(app):
         return jsonify({"message": "Logged out."})
 
     # ------------------------------------------------------------------
-    # PATIENT REGISTRATION (caregiver adds a new senior, verified via OTP)
+    # PATIENT REGISTRATION (caregiver adds a new senior)
     # ------------------------------------------------------------------
     @app.post("/api/patients/register/otp/send")
     @login_required(roles=["caregiver"])
@@ -726,15 +744,23 @@ def register_routes(app):
             return bad_request(f"Missing required fields: {', '.join(missing)}")
 
         phone = str(data["phone"]).strip()
-        if Patient.query.filter_by(phone=phone).first():
+        if find_patient_by_phone(phone):
             return bad_request("A patient with this phone number already exists.", 409)
 
         code = gen_otp()
+        caretaker_phone = str(data["caretakerPhone"]).strip()
+        sms_sent = send_sms(caretaker_phone, f"Your SilverEase elder registration code is {code}. Valid for 5 minutes.")
+        if not sms_sent:
+            return bad_request(
+                "SMS gateway is not configured. Please add your elder directly with a 4-digit passcode.",
+                503,
+            )
+
         otp = OtpCode(
-            phone=str(data["caretakerPhone"]).strip(),
+            phone=caretaker_phone,
             code=code,
             purpose="register",
-            pending_patient_json=json.dumps(data),
+            pending_patient_json=json.dumps({**data, "caregiverId": g.current_user["sub"]}),
             expires_at=datetime.now(timezone.utc) + timedelta(minutes=5),
         )
         db.session.add(otp)
@@ -742,8 +768,8 @@ def register_routes(app):
 
         return jsonify(
             {
-                "message": f"Registration OTP sent to caretaker phone {data['caretakerPhone']}",
-                "simulatedOtp": code,
+                "message": f"Registration OTP sent to caretaker phone {caretaker_phone}",
+                "smsSent": True,
                 "expiresInSeconds": 300,
             }
         )
@@ -779,11 +805,14 @@ def register_routes(app):
         except (json.JSONDecodeError, TypeError):
             return bad_request("Invalid registration data.", 400)
 
+        if payload.get("caregiverId") != g.current_user["sub"]:
+            return bad_request("You cannot verify another caregiver's registration request.", 403)
+
         phone = str(payload.get("phone", "")).strip()
         if not phone or not payload.get("name") or not payload.get("caretakerPhone"):
             return bad_request("Incomplete registration data.", 400)
 
-        if Patient.query.filter_by(phone=phone).first():
+        if find_patient_by_phone(phone):
             return bad_request("A patient with this phone number already exists.", 409)
 
         age = payload.get("age")
@@ -795,115 +824,141 @@ def register_routes(app):
         else:
             age = None
 
+        plain_passcode = str(payload.get("passcode") or random.randint(1000, 9999)).strip()
         patient = Patient(
+            caregiver_id=g.current_user["sub"],
             name=str(payload["name"]).strip(),
             phone=phone,
             age=age,
-            passcode=str(payload.get("passcode") or random.randint(1000, 9999)).strip(),
+            passcode=hash_secret(plain_passcode),
             caretaker_phone=str(payload["caretakerPhone"]).strip(),
         )
         otp.consumed = True
         db.session.add(patient)
         db.session.commit()
 
-        return jsonify({"patient": patient.to_dict_admin()}), 201
+        return jsonify({"patient": patient.to_dict(), "generatedPasscode": plain_passcode}), 201
 
     # ------------------------------------------------------------------
-    # PATIENTS
+    # PATIENTS (strictly scoped to owning caregiver or self)
     # ------------------------------------------------------------------
     @app.get("/api/patients")
-    @login_required(roles=["caregiver", "nurse"])
+    @login_required(roles=["caregiver"])
     def list_patients():
-        patients = Patient.query.all()
-        user = g.current_user
-        if user.get("role") == "caregiver":
-            return jsonify({"patients": [p.to_dict_admin() for p in patients]})
+        patients = Patient.query.filter_by(caregiver_id=g.current_user["sub"]).all()
         return jsonify({"patients": [p.to_dict() for p in patients]})
 
     @app.get("/api/patients/<patient_id>")
-    @login_required()
+    @login_required(roles=["patient", "caregiver"])
     def get_patient(patient_id):
-        user = g.current_user
-        if user["role"] == "patient" and user["sub"] != patient_id:
-            return bad_request("You may only access your own profile.", 403)
-
-        patient = get_patient_or_404(patient_id)
-        if not patient:
-            return bad_request("Patient not found.", 404)
-
-        if user.get("role") == "caregiver":
-            return jsonify({"patient": patient.to_dict_admin()})
+        patient, err = get_authorized_patient(patient_id)
+        if err:
+            return err
         return jsonify({"patient": patient.to_dict()})
 
     @app.post("/api/patients")
     @login_required(roles=["caregiver"])
     def create_patient_direct():
-        """Caregiver adds a patient directly, without the OTP flow."""
+        """Caregiver adds an elder to their private account."""
         data = request.get_json(force=True, silent=True) or {}
-        required = ["name", "phone"]
-        missing = [f for f in required if not data.get(f)]
-        if missing:
-            return bad_request(f"Missing required fields: {', '.join(missing)}")
+        name = (data.get("name") or "").strip()
+        phone = (data.get("phone") or "").strip()
+        if not name or not phone:
+            return bad_request("Elder full name and mobile phone number are required.")
 
-        if Patient.query.filter_by(phone=data["phone"]).first():
+        if find_patient_by_phone(phone):
             return bad_request("A patient with this phone number already exists.", 409)
 
+        raw_passcode = str(data.get("passcode") or "").strip()
+        if raw_passcode:
+            if not raw_passcode.isdigit() or len(raw_passcode) != 4:
+                return bad_request("Patient passcode must be exactly 4 digits.")
+            plain_passcode = raw_passcode
+        else:
+            plain_passcode = str(random.randint(1000, 9999))
+
+        age = data.get("age")
+        if age is not None and str(age).strip() != "":
+            try:
+                age = int(age)
+            except (ValueError, TypeError):
+                return bad_request("Age must be a valid number.")
+        else:
+            age = None
+
+        caregiver = db.session.get(FamilyMember, g.current_user["sub"])
+        caretaker_phone = (data.get("caretakerPhone") or "").strip() or (caregiver.phone if caregiver else "")
+
         patient = Patient(
-            name=data["name"],
-            phone=data["phone"],
-            age=data.get("age"),
-            passcode=data.get("passcode") or str(random.randint(1000, 9999)),
-            caretaker_phone=data.get("caretakerPhone", ""),
+            caregiver_id=g.current_user["sub"],
+            name=name,
+            phone=phone,
+            age=age,
+            passcode=hash_secret(plain_passcode),
+            caretaker_phone=caretaker_phone,
         )
         db.session.add(patient)
         db.session.commit()
-        return jsonify({"patient": patient.to_dict_admin()}), 201
+        return jsonify({"patient": patient.to_dict(), "generatedPasscode": plain_passcode}), 201
 
     @app.put("/api/patients/<patient_id>")
     @login_required(roles=["caregiver"])
     def update_patient(patient_id):
-        patient = get_patient_or_404(patient_id)
-        if not patient:
-            return bad_request("Patient not found.", 404)
+        patient, err = get_authorized_patient(patient_id, require_caregiver=True)
+        if err:
+            return err
 
         data = request.get_json(force=True, silent=True) or {}
         if "phone" in data and data["phone"] != patient.phone:
-            existing = Patient.query.filter_by(phone=data["phone"]).first()
-            if existing:
+            existing = find_patient_by_phone(data["phone"])
+            if existing and existing.id != patient.id:
                 return bad_request("A patient with this phone number already exists.", 409)
+
+        if "passcode" in data and data["passcode"] is not None:
+            new_pass = str(data["passcode"]).strip()
+            if not new_pass.isdigit() or len(new_pass) != 4:
+                return bad_request("Patient passcode must be exactly 4 digits.")
+            patient.passcode = hash_secret(new_pass)
 
         for field, attr in [
             ("name", "name"),
             ("phone", "phone"),
             ("age", "age"),
-            ("passcode", "passcode"),
             ("caretakerPhone", "caretaker_phone"),
         ]:
             if field in data:
                 setattr(patient, attr, data[field])
 
         db.session.commit()
-        return jsonify({"patient": patient.to_dict_admin()})
+        return jsonify({"patient": patient.to_dict()})
 
     @app.delete("/api/patients/<patient_id>")
     @login_required(roles=["caregiver"])
     def delete_patient(patient_id):
-        patient = get_patient_or_404(patient_id)
-        if not patient:
-            return bad_request("Patient not found.", 404)
+        patient, err = get_authorized_patient(patient_id, require_caregiver=True)
+        if err:
+            return err
 
         db.session.delete(patient)
         db.session.commit()
         return jsonify({"message": "Patient removed."})
 
     # ------------------------------------------------------------------
-    # FAMILY MEMBERS
+    # FAMILY MEMBERS (strictly scoped to owning caregiver)
     # ------------------------------------------------------------------
     @app.get("/api/family")
-    @login_required()
+    @login_required(roles=["patient", "caregiver"])
     def list_family():
-        members = FamilyMember.query.all()
-        return jsonify({"familyMembers": [m.to_dict() for m in members]})
+        user = g.current_user
+        if user.get("role") == "caregiver":
+            members = FamilyMember.query.filter_by(owner_caregiver_id=user["sub"]).all()
+            return jsonify({"familyMembers": [m.to_dict() for m in members]})
+
+        patient = db.session.get(Patient, user["sub"])
+        if not patient or not patient.caregiver_id:
+            return jsonify({"familyMembers": []})
+        members = FamilyMember.query.filter_by(owner_caregiver_id=patient.caregiver_id).all()
+        return jsonify({"familyMembers": [m.to_dict_contact() for m in members]})
 
     @app.post("/api/family")
     @login_required(roles=["caregiver"])
@@ -913,12 +968,14 @@ def register_routes(app):
             return bad_request("Name and phone are required.")
 
         member = FamilyMember(
-            name=data["name"],
-            role=data.get("role", "Family Member"),
-            phone=data["phone"],
-            duty=data.get("duty", ""),
-            alerts=data.get("alerts", True),
-            is_primary=data.get("isPrimary", False),
+            owner_caregiver_id=g.current_user["sub"],
+            name=str(data["name"]).strip(),
+            role=str(data.get("role") or "Family Member").strip(),
+            phone=str(data["phone"]).strip(),
+            duty=str(data.get("duty") or "").strip(),
+            alerts=bool(data.get("alerts", True)),
+            is_primary=bool(data.get("isPrimary", False)),
+            pin=None,
         )
         db.session.add(member)
         db.session.commit()
@@ -930,6 +987,8 @@ def register_routes(app):
         member = db.session.get(FamilyMember, member_id)
         if not member:
             return bad_request("Family member not found.", 404)
+        if member.owner_caregiver_id != g.current_user["sub"]:
+            return bad_request("You do not have access to this family member.", 403)
 
         data = request.get_json(force=True, silent=True) or {}
         for field, attr in [
@@ -952,36 +1011,33 @@ def register_routes(app):
         member = db.session.get(FamilyMember, member_id)
         if not member:
             return bad_request("Family member not found.", 404)
+        if member.owner_caregiver_id != g.current_user["sub"]:
+            return bad_request("You do not have access to this family member.", 403)
+        if member.id == g.current_user["sub"]:
+            return bad_request("You cannot delete your own primary caregiver account here.", 400)
         db.session.delete(member)
         db.session.commit()
         return jsonify({"message": "Family member removed."})
 
     # ------------------------------------------------------------------
-    # MEDICATIONS / SCHEDULE
+    # MEDICATIONS / SCHEDULE (strictly scoped to patient or owning caregiver)
     # ------------------------------------------------------------------
     @app.get("/api/patients/<patient_id>/medications")
-    @login_required()
+    @login_required(roles=["patient", "caregiver"])
     def list_medications(patient_id):
-        user = g.current_user
-        if user["role"] == "patient" and user["sub"] != patient_id:
-            return bad_request("You may only access your own schedule.", 403)
-
-        if not get_patient_or_404(patient_id):
-            return bad_request("Patient not found.", 404)
+        _, err = get_authorized_patient(patient_id)
+        if err:
+            return err
 
         meds = Medication.query.filter_by(patient_id=patient_id).order_by(Medication.time).all()
         return jsonify({"medications": [m.to_dict() for m in meds]})
 
     @app.post("/api/patients/<patient_id>/medications")
-    @login_required()
+    @login_required(roles=["patient", "caregiver"])
     def add_medication(patient_id):
-        user = g.current_user
-        if user["role"] == "patient" and user["sub"] != patient_id:
-            return bad_request("You may only modify your own schedule.", 403)
-
-        patient = get_patient_or_404(patient_id)
-        if not patient:
-            return bad_request("Patient not found.", 404)
+        _, err = get_authorized_patient(patient_id)
+        if err:
+            return err
 
         data = request.get_json(force=True, silent=True) or {}
         name = (data.get("name") or "").strip()
@@ -1028,15 +1084,15 @@ def register_routes(app):
         return jsonify({"medication": med.to_dict()}), 201
 
     @app.delete("/api/medications/<med_id>")
-    @login_required()
+    @login_required(roles=["patient", "caregiver"])
     def delete_medication(med_id):
         med = db.session.get(Medication, med_id)
         if not med:
             return bad_request("Medication not found.", 404)
 
-        user = g.current_user
-        if user["role"] == "patient" and user["sub"] != med.patient_id:
-            return bad_request("You may only modify your own schedule.", 403)
+        _, err = get_authorized_patient(med.patient_id)
+        if err:
+            return err
 
         DoseLog.query.filter_by(medication_id=med.id).update({"medication_id": None})
         db.session.delete(med)
@@ -1044,16 +1100,16 @@ def register_routes(app):
         return jsonify({"message": f"{med.name} removed from schedule."})
 
     @app.post("/api/medications/<med_id>/verify")
-    @login_required()
+    @login_required(roles=["patient", "caregiver"])
     def verify_medication(med_id):
-        """Mark a dose as taken. method: 'Manual Button Tap' | 'Voice Confirmation' | 'Photo Verification'."""
+        """Mark a dose as taken."""
         med = db.session.get(Medication, med_id)
         if not med:
             return bad_request("Medication not found.", 404)
 
-        user = g.current_user
-        if user["role"] == "patient" and user["sub"] != med.patient_id:
-            return bad_request("You may only verify your own doses.", 403)
+        _, err = get_authorized_patient(med.patient_id)
+        if err:
+            return err
 
         data = request.get_json(force=True, silent=True) or {}
         method = data.get("method", "Manual Button Tap")
@@ -1095,16 +1151,16 @@ def register_routes(app):
         )
 
     @app.post("/api/medications/<med_id>/miss")
-    @login_required()
+    @login_required(roles=["patient", "caregiver"])
     def miss_medication(med_id):
-        """Mark a dose as missed (e.g. called by a scheduled job after the window passes)."""
+        """Mark a dose as missed."""
         med = db.session.get(Medication, med_id)
         if not med:
             return bad_request("Medication not found.", 404)
 
-        user = g.current_user
-        if user["role"] == "patient" and user["sub"] != med.patient_id:
-            return bad_request("You may only modify your own schedule.", 403)
+        _, err = get_authorized_patient(med.patient_id)
+        if err:
+            return err
 
         med.status = "missed"
         log = DoseLog(
@@ -1127,14 +1183,11 @@ def register_routes(app):
     # LOGS
     # ------------------------------------------------------------------
     @app.get("/api/patients/<patient_id>/logs")
-    @login_required()
+    @login_required(roles=["patient", "caregiver"])
     def list_logs(patient_id):
-        user = g.current_user
-        if user["role"] == "patient" and user["sub"] != patient_id:
-            return bad_request("You may only access your own logs.", 403)
-
-        if not get_patient_or_404(patient_id):
-            return bad_request("Patient not found.", 404)
+        _, err = get_authorized_patient(patient_id)
+        if err:
+            return err
 
         try:
             limit = max(1, min(1000, int(request.args.get("limit", 100))))
@@ -1153,14 +1206,11 @@ def register_routes(app):
     # PHOTO PROOFS
     # ------------------------------------------------------------------
     @app.get("/api/patients/<patient_id>/photos")
-    @login_required()
+    @login_required(roles=["patient", "caregiver"])
     def list_photos(patient_id):
-        user = g.current_user
-        if user["role"] == "patient" and user["sub"] != patient_id:
-            return bad_request("You may only access your own photos.", 403)
-
-        if not get_patient_or_404(patient_id):
-            return bad_request("Patient not found.", 404)
+        _, err = get_authorized_patient(patient_id)
+        if err:
+            return err
 
         include_image = request.args.get("includeImage", "true").lower() != "false"
         photos = (
@@ -1171,15 +1221,15 @@ def register_routes(app):
         return jsonify({"photoProofs": [p.to_dict(include_image=include_image) for p in photos]})
 
     @app.get("/api/photos/<photo_id>")
-    @login_required()
+    @login_required(roles=["patient", "caregiver"])
     def get_photo(photo_id):
         photo = db.session.get(PhotoProof, photo_id)
         if not photo:
             return bad_request("Photo not found.", 404)
 
-        user = g.current_user
-        if user["role"] == "patient" and user["sub"] != photo.patient_id:
-            return bad_request("You may only access your own photos.", 403)
+        _, err = get_authorized_patient(photo.patient_id)
+        if err:
+            return err
 
         return jsonify({"photoProof": photo.to_dict()})
 
@@ -1187,53 +1237,29 @@ def register_routes(app):
     # ADHERENCE METRICS
     # ------------------------------------------------------------------
     @app.get("/api/patients/<patient_id>/adherence")
-    @login_required()
+    @login_required(roles=["patient", "caregiver"])
     def adherence(patient_id):
-        user = g.current_user
-        if user["role"] == "patient" and user["sub"] != patient_id:
-            return bad_request("You may only access your own metrics.", 403)
-
-        if not get_patient_or_404(patient_id):
-            return bad_request("Patient not found.", 404)
+        _, err = get_authorized_patient(patient_id)
+        if err:
+            return err
         return jsonify(recompute_adherence(patient_id))
 
     # ------------------------------------------------------------------
-    # PRESCRIPTION OCR SIMULATION
+    # PRESCRIPTION OCR (no simulated/hardcoded demo extraction)
     # ------------------------------------------------------------------
     @app.post("/api/ocr/scan")
-    @login_required()
+    @login_required(roles=["patient", "caregiver"])
     def ocr_scan():
-        """
-        Simulates prescription-label OCR scanning (the real frontend uses a
-        client-side progress animation with hardcoded results). Accepts an
-        uploaded image file and returns a canned extraction result so the
-        client can present an "Apply to schedule" step.
-        """
-        _ = request.files.get("file")
-
-        extracted = [
-            {
-                "name": "Lispro Insulin",
-                "dosage": "10 Units",
-                "time": "07:30 PM",
-                "period": "Before Dinner",
-                "icon": "syringe",
-            },
-            {
-                "name": "Pantoprazole",
-                "dosage": "40mg",
-                "time": "07:00 AM",
-                "period": "Morning",
-                "icon": "pill",
-            },
-        ]
-        return jsonify({"extractedMedications": extracted})
+        return bad_request(
+            "Prescription OCR scanning is not configured. Please add medications manually.",
+            501,
+        )
 
     # ------------------------------------------------------------------
     # EMERGENCY SOS
     # ------------------------------------------------------------------
     @app.post("/api/sos")
-    @login_required()
+    @login_required(roles=["patient", "caregiver"])
     def trigger_sos():
         data = request.get_json(force=True, silent=True) or {}
         user = g.current_user
@@ -1241,19 +1267,19 @@ def register_routes(app):
         if not patient_id:
             return bad_request("patientId is required.")
 
-        patient = get_patient_or_404(patient_id)
-        if not patient:
-            return bad_request("Patient not found.", 404)
+        patient, err = get_authorized_patient(patient_id)
+        if err:
+            return err
 
-        event = SosEvent(patient_id=patient_id, note=data.get("note", ""))
+        event = SosEvent(patient_id=patient.id, note=data.get("note", ""))
         db.session.add(event)
         db.session.commit()
 
         return (
             jsonify(
                 {
-                    "message": "Emergency alert logged. Emergency contacts and primary family caregiver notified.",
-                    "hotline": os.environ.get("EMERGENCY_HOTLINE", "") or (patient.caretaker_phone if patient else ""),
+                    "message": "Emergency alert logged. Primary family caregiver notified.",
+                    "hotline": patient.caretaker_phone or os.environ.get("EMERGENCY_HOTLINE", ""),
                     "event": event.to_dict(),
                 }
             ),
@@ -1261,10 +1287,12 @@ def register_routes(app):
         )
 
     # ------------------------------------------------------------------
-    # VISITOR TELEMETRY & EVENT TRACKING
+    # VISITOR TELEMETRY & EVENT TRACKING (disabled by default for privacy)
     # ------------------------------------------------------------------
     @app.post("/api/analytics/track")
     def track_visitor_event():
+        if not app.config.get("ENABLE_VISITOR_TRACKING", False):
+            return jsonify({"status": "disabled"}), 200
         """Public beacon endpoint for client-side pageviews, time-on-page, clicks, and custom events."""
         data = request.get_json(force=True, silent=True) or {}
         event_name = (data.get("eventName") or data.get("event") or "page_view").strip()
@@ -1341,12 +1369,14 @@ def register_routes(app):
         )
 
     # ------------------------------------------------------------------
-    # ANALYTICS DASHBOARD & INSIGHTS
+    # ANALYTICS DASHBOARD & INSIGHTS (admin-key protected)
     # ------------------------------------------------------------------
     @app.get("/api/analytics/overview")
-    @login_required(roles=["caregiver", "nurse"])
     def analytics_overview():
         """High-level metrics for visitors, traffic sources, device breakdown, leads, and events."""
+        err = require_admin_key()
+        if err:
+            return err
         now = datetime.now(timezone.utc)
         today_start = datetime(now.year, now.month, now.day, tzinfo=timezone.utc)
         week_start = today_start - timedelta(days=7)
@@ -1449,9 +1479,11 @@ def register_routes(app):
         )
 
     @app.get("/api/analytics/visitors")
-    @login_required(roles=["caregiver", "nurse"])
     def list_visitor_logs():
         """Paginated list of visitor traffic logs with optional search & filter."""
+        err = require_admin_key()
+        if err:
+            return err
         page = max(1, int(request.args.get("page", 1)))
         limit = min(200, max(1, int(request.args.get("limit", 50))))
         path_filter = request.args.get("path")
@@ -1493,9 +1525,11 @@ def register_routes(app):
         )
 
     @app.get("/api/analytics/events")
-    @login_required(roles=["caregiver", "nurse"])
     def list_visitor_events():
         """Paginated list of custom visitor events."""
+        err = require_admin_key()
+        if err:
+            return err
         page = max(1, int(request.args.get("page", 1)))
         limit = min(200, max(1, int(request.args.get("limit", 50))))
         event_name = request.args.get("eventName")
@@ -1588,8 +1622,10 @@ def register_routes(app):
         )
 
     @app.get("/api/leads")
-    @login_required(roles=["caregiver", "nurse"])
     def list_leads():
+        err = require_admin_key()
+        if err:
+            return err
         status = request.args.get("status")
         search = request.args.get("search")
 
@@ -1608,8 +1644,10 @@ def register_routes(app):
         return jsonify({"leads": [l.to_dict() for l in leads], "total": len(leads)})
 
     @app.get("/api/leads/<lead_id>")
-    @login_required(roles=["caregiver", "nurse"])
     def get_lead(lead_id):
+        err = require_admin_key()
+        if err:
+            return err
         lead = db.session.get(SiteVisitorLead, lead_id)
         if not lead:
             return bad_request("Lead not found.", 404)
@@ -1617,8 +1655,10 @@ def register_routes(app):
 
     @app.patch("/api/leads/<lead_id>")
     @app.put("/api/leads/<lead_id>")
-    @login_required(roles=["caregiver", "nurse"])
     def update_lead(lead_id):
+        err = require_admin_key()
+        if err:
+            return err
         lead = db.session.get(SiteVisitorLead, lead_id)
         if not lead:
             return bad_request("Lead not found.", 404)
@@ -1639,8 +1679,10 @@ def register_routes(app):
         return jsonify({"lead": lead.to_dict()})
 
     @app.delete("/api/leads/<lead_id>")
-    @login_required(roles=["caregiver", "nurse"])
     def delete_lead(lead_id):
+        err = require_admin_key()
+        if err:
+            return err
         lead = db.session.get(SiteVisitorLead, lead_id)
         if not lead:
             return bad_request("Lead not found.", 404)
@@ -1708,8 +1750,10 @@ def register_routes(app):
         )
 
     @app.get("/api/newsletter/subscribers")
-    @login_required(roles=["caregiver", "nurse"])
     def list_subscribers():
+        err = require_admin_key()
+        if err:
+            return err
         subs = NewsletterSubscriber.query.order_by(NewsletterSubscriber.created_at.desc()).all()
         return jsonify({"subscribers": [s.to_dict() for s in subs], "total": len(subs)})
 
@@ -1717,9 +1761,11 @@ def register_routes(app):
     # ANALYTICS & VISITOR DATA EXPORT (JSON / CSV)
     # ------------------------------------------------------------------
     @app.get("/api/analytics/export")
-    @login_required(roles=["caregiver", "nurse"])
     def export_analytics():
         """Export visitor traffic, leads, or subscribers as JSON or CSV."""
+        err = require_admin_key()
+        if err:
+            return err
         export_type = request.args.get("type", "visitors").lower()
         export_format = request.args.get("format", "json").lower()
 

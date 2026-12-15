@@ -1,10 +1,9 @@
 """
 Lightweight stateless JWT authentication.
 
-Three roles exist:
-  - "patient"   -> logged in via OTP or 4-digit caretaker passcode
-  - "caregiver" -> logged in via email/phone + PIN
-  - "nurse"     -> logged in via PIN only
+Two roles exist:
+  - "patient"   -> logged in via phone + 4-digit passcode (or verified OTP)
+  - "caregiver" -> logged in via email/phone + security PIN
 """
 from datetime import datetime, timedelta, timezone
 from functools import wraps

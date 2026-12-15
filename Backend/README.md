@@ -1,20 +1,15 @@
 # SilverEase Backend (Python / Flask)
 
 A REST API backend for the **SilverEase — Senior Medication Guardian & Care
-Companion** frontend. It replaces the frontend's in-memory demo `state`
-object with a real Flask + SQLAlchemy (SQLite by default) service, covering:
+Companion** frontend, backed by Flask + SQLAlchemy (SQLite by default) with
+strict per-account data isolation and privacy:
 
-- **Visitor & Telemetry Capture**: Automatically logs site visits, real client IP, browser/OS/device details, UTM campaign parameters, and page durations.
-- **Client-Side Event Beacon**: In-depth interaction tracking for page views, button clicks, demo runs, and emergency triggers.
-- **Lead & Inquiry Storage**: Captures visitor consultation requests, contact form submissions, and demo bookings with status tracking.
-- **Newsletter & Waitlist Subscriptions**: Stores subscriber emails with duplicate prevention and activation state.
-- **Analytics & Intelligence API**: Aggregated overview metrics (unique visitors, top pages, traffic referrers, device breakdown) and CSV/JSON data export.
-- **Authentication**: Patient login (Caretaker-OTP & 4-digit passcode), Caregiver login (email + PIN), Nurse login (PIN).
-- **Patient & Family Management**: Seniors profiles and family care teams.
+- **Strict Per-Person Confidentiality**: Caregivers only access patients and family circle members belonging to their own account; patients only access their own records using their registered phone number + 4-digit passcode.
+- **Authentication**: Patient login (phone + 4-digit passcode, or SMS OTP when Twilio is configured), Caregiver login (email/phone + hashed security PIN).
+- **Patient & Family Management**: Private senior profiles and family care circles scoped per caregiver.
 - **Medication Schedules**: Add/remove/list personalized doses.
-- **Dose Verification**: Manual tap, voice confirmation, photo proof storage.
+- **Dose Verification**: Manual tap and live camera photo proof storage.
 - **Adherence Metrics & Activity Logs**: Adherence percentage calculations and dose history.
-- **Prescription OCR Simulation**: Simulated prescription label analysis.
 - **Emergency SOS Events**: Emergency alert logging and notification tracking.
 
 ## 1. Setup
@@ -38,14 +33,14 @@ Stateless **JWT bearer tokens** (`Authorization: Bearer <token>`):
 
 | Role        | How it's obtained                                   |
 |-------------|------------------------------------------------------|
-| `patient`   | `/api/auth/otp/verify` or `/api/auth/passcode`        |
-| `caregiver` | `/api/auth/caregiver` (Registered account PIN or `CAREGIVER_PIN` in `.env`) |
-| `nurse`     | `/api/auth/nurse` (Configured `NURSE_PIN` in `.env`) |
+| `patient`   | `/api/auth/passcode` (`{ phone, passcode }`) or `/api/auth/otp/verify` |
+| `caregiver` | `/api/auth/caregiver/register` or `/api/auth/caregiver` (`{ email, pin }`) |
 
-Production-ready security:
-- OTP verification requires active 6-digit codes generated during login/registration.
-- Caregivers register their individual accounts and custom security PINs.
-- Nurse access requires setting `NURSE_PIN` in `.env`.
+Privacy & security:
+- Every caregiver account has a unique hashed PIN (`werkzeug.security`) and can only view/edit their own patients and family contacts.
+- Every patient signs in with their unique phone number + hashed 4-digit passcode and can only view/modify their own schedules, logs, and photos.
+- Shared global nurse/admin PIN backdoors and simulated demo endpoints are disabled.
+- Visitor analytics and lead-export endpoints require a server-configured `ADMIN_API_KEY` (`X-Admin-Key` header).
 
 ---
 

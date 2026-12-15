@@ -276,12 +276,6 @@
 
           <!-- Logged Out Actions -->
           <div id="header-logged-out-actions" class="flex items-center gap-2">
-            <a href="tel:18005550199"
-              class="hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg transition-colors">
-              <i data-lucide="phone" class="w-3.5 h-3.5 text-slate-500"></i>
-              <span>24/7 Clinical Line</span>
-            </a>
-
             <button onclick="openPortalAccessModal('select')"
               class="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 px-3.5 py-2 rounded-lg shadow-xs transition-colors cursor-pointer">
               <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
@@ -670,12 +664,20 @@
             </div>
 
             <p class="text-slate-600 text-xs leading-relaxed">
-              Enter your personalized 4-digit security passcode to open your daily medication schedule and confirm your
-              doses.
+              Enter your registered mobile number and personalized 4-digit security passcode to open your private daily
+              medication schedule.
             </p>
 
-            <!-- Single Verification Method: Passcode Entry & Touch Keypad -->
+            <!-- Private Patient Login: Phone + 4-Digit Passcode -->
             <div class="bg-slate-50/80 rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-4">
+              <div class="space-y-1.5">
+                <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider">
+                  Registered Mobile Number:
+                </label>
+                <input type="tel" id="patient-phone-input" placeholder="Enter your registered mobile number"
+                  class="w-full bg-white border-2 border-slate-300 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-100 transition-all" />
+              </div>
+
               <div class="space-y-2">
                 <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider text-center">
                   Enter Your 4-Digit Passcode:
@@ -779,7 +781,7 @@
                 <label class="block text-xs font-semibold text-slate-700">Email Address or Mobile Number</label>
                 <div class="relative">
                   <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
-                  <input type="text" id="gateway-caregiver-email" placeholder="e.g. name@example.com or mobile"
+                  <input type="text" id="gateway-caregiver-email" placeholder="Email or mobile number"
                     class="w-full bg-white border border-slate-300 rounded-lg pl-10 pr-3.5 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900" />
                 </div>
               </div>
@@ -810,19 +812,19 @@
               class="hidden space-y-3 bg-slate-50/70 p-4 rounded-xl border border-slate-200">
               <div class="space-y-1">
                 <label class="block text-xs font-semibold text-slate-700">Your Full Name *</label>
-                <input type="text" id="cg-reg-name" placeholder="e.g. Caregiver Name"
+                <input type="text" id="cg-reg-name" placeholder="Full name"
                   class="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900" />
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div class="space-y-1">
                   <label class="block text-xs font-semibold text-slate-700">Email Address *</label>
-                  <input type="email" id="cg-reg-email" placeholder="name@example.com"
+                  <input type="email" id="cg-reg-email" placeholder="Email address"
                     class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs sm:text-sm font-medium text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900" />
                 </div>
                 <div class="space-y-1">
-                  <label class="block text-xs font-semibold text-slate-700">Mobile Phone (for SMS) *</label>
-                  <input type="tel" id="cg-reg-phone" placeholder="+1 234 567 8900"
+                  <label class="block text-xs font-semibold text-slate-700">Mobile Phone *</label>
+                  <input type="tel" id="cg-reg-phone" placeholder="Mobile number"
                     class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs sm:text-sm font-medium text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900" />
                 </div>
               </div>
@@ -836,7 +838,6 @@
                     <option value="Son & Care Supporter">Son / Family Supporter</option>
                     <option value="Spouse">Spouse</option>
                     <option value="Family Caretaker">Family Caretaker</option>
-                    <option value="Registered Nurse">Registered Nurse / Clinical Aide</option>
                   </select>
                 </div>
                 <div class="space-y-1">
@@ -844,12 +845,6 @@
                   <input type="password" id="cg-reg-pin" maxlength="6" placeholder="4-6 Digits"
                     class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold tracking-wider text-slate-900 text-center focus:outline-none focus:border-slate-900 font-mono" />
                 </div>
-              </div>
-
-              <div class="space-y-1 pt-1">
-                <label class="block text-xs font-semibold text-slate-700">Senior Loved One's Name (Optional)</label>
-                <input type="text" id="cg-reg-parent-name" placeholder="e.g. Mom or Dad"
-                  class="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-900 focus:outline-none focus:border-slate-900" />
               </div>
 
               <button type="button" onclick="handleGatewayCaregiverRegister()"
@@ -912,7 +907,7 @@
             </h2>
             <p class="text-blue-100 text-xs sm:text-sm flex items-center gap-1.5 font-medium" id="next-dose-desc">
               <i data-lucide="info" class="w-4 h-4 text-blue-200 shrink-0"></i>
-              <span>No scheduled medicines yet. Add a medicine manually or scan a prescription.</span>
+              <span>No scheduled medicines yet. Add a medicine to begin tracking doses.</span>
             </p>
           </div>
 
@@ -934,11 +929,11 @@
         </div>
       </div>
 
-      <!-- Grid Layout: Today's Schedule (First on Mobile!) + Prescription OCR -->
+      <!-- Grid Layout: Today's Schedule + Private Family Contacts -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <!-- Today's Medication Schedule (7 columns on lg, FIRST ON MOBILE) -->
-        <div class="lg:col-span-7 space-y-4 order-1 lg:order-1">
+        <!-- Today's Medication Schedule (8 columns on lg) -->
+        <div class="lg:col-span-8 space-y-4 order-1 lg:order-1">
           <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/90 shadow-sm space-y-5 text-slate-900">
 
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
@@ -981,85 +976,15 @@
           </div>
         </div>
 
-        <!-- Prescription Upload Zone (5 columns on lg, SECOND ON MOBILE) -->
-        <div class="lg:col-span-5 space-y-4 order-2 lg:order-2">
-          <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/90 shadow-sm space-y-4 text-slate-900">
-            <div class="flex items-center justify-between">
-              <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2">
-                <i data-lucide="file-text" class="w-5 h-5 text-blue-600"></i>
-                Scan Prescription Photo
-              </h3>
-            </div>
-
-            <p class="text-xs sm:text-sm text-slate-600 font-medium">Upload or snap a photo of your doctor's
-              prescription or pill bottle to automatically detect medicines.</p>
-
-            <!-- Drag and Drop Upload Area -->
-            <div id="drop-zone" onclick="document.getElementById('rx-file-input').click()"
-              class="group relative border-2 border-dashed border-blue-300 hover:border-blue-600 rounded-2xl p-4 sm:p-6 text-center cursor-pointer transition-all bg-blue-50/60 hover:bg-blue-100/60 overflow-hidden">
-              <input type="file" id="rx-file-input" accept="image/*" class="hidden"
-                onchange="handleRxFileUpload(event)" />
-
-              <div class="space-y-2 pointer-events-none">
-                <div
-                  class="w-11 h-11 sm:w-12 sm:h-12 bg-blue-100 text-blue-700 rounded-xl flex items-center justify-center mx-auto group-hover:scale-105 transition-all border border-blue-300 shadow-sm">
-                  <i data-lucide="upload-cloud" class="w-5 h-5 sm:w-6 sm:h-6"></i>
-                </div>
-                <div>
-                  <p class="text-sm sm:text-base font-extrabold text-slate-900">Tap to upload prescription photo</p>
-                  <p class="text-[11px] sm:text-xs text-slate-500 font-bold mt-0.5">Supports camera photos (JPG, PNG)
-                  </p>
-                </div>
-              </div>
-
-              <!-- Scanning Overlay -->
-              <div id="ocr-scanner-overlay"
-                class="hidden absolute inset-0 bg-white/95 text-slate-900 flex flex-col items-center justify-center p-4 text-center z-20">
-                <div class="w-full max-w-xs h-1.5 bg-blue-600 scanner-line absolute top-0 left-0 right-0 shadow-md">
-                </div>
-                <i data-lucide="scan-line" class="w-8 h-8 text-blue-600 animate-spin mb-2"></i>
-                <p id="ocr-status-text" class="text-base font-extrabold text-blue-950">Reading prescription text...</p>
-                <div class="w-full bg-slate-100 h-2.5 rounded-full mt-3 overflow-hidden border border-slate-200">
-                  <div id="ocr-progress-bar" class="bg-blue-600 h-full w-0 transition-all duration-300"></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- OCR Extraction Results Box -->
-            <div id="ocr-results-box" class="hidden bg-emerald-50 border border-emerald-300 rounded-2xl p-4 space-y-3">
-              <div class="flex items-center justify-between text-emerald-900">
-                <span class="text-base font-extrabold flex items-center gap-1.5">
-                  <i data-lucide="sparkles" class="w-5 h-5 text-emerald-600"></i> Found Medicines:
-                </span>
-              </div>
-              <ul id="ocr-med-list"
-                class="text-sm text-slate-900 space-y-2 font-extrabold list-disc list-inside bg-white p-3 rounded-xl border border-emerald-200">
-                <!-- Dynamically populated -->
-              </ul>
-              <button onclick="applyOcrPrescriptions()"
-                class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base py-3.5 rounded-xl transition-all shadow-md flex items-center justify-center gap-2">
-                <i data-lucide="plus-circle" class="w-5 h-5"></i> Add to Today's Schedule
-              </button>
-            </div>
-          </div>
-
-          <!-- Quick Family Call Directory for Senior -->
+        <!-- Private Family Call Directory for Senior (4 columns on lg) -->
+        <div class="lg:col-span-4 space-y-4 order-2 lg:order-2">
           <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-sm space-y-3">
             <h4 class="text-sm font-black text-slate-900 flex items-center gap-2">
               <i data-lucide="phone-call" class="w-4 h-4 text-emerald-600"></i>
               Quick Call Family Members
             </h4>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <a href="tel:1555CARE99"
-                class="p-2.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl font-extrabold text-rose-900 flex items-center justify-between transition-colors">
-                <span>📞 Call Primary Caretaker</span>
-                <span class="text-[10px] text-rose-700 font-bold">Tap to Call</span>
-              </a>
-              <a href="tel:15550199"
-                class="p-2.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl font-extrabold text-blue-900 flex items-center justify-between transition-colors">
-                <span>📞 Call Secondary Contact</span>
-                <span class="text-[10px] text-blue-700 font-bold">Tap to Call</span>
-              </a>
+            <div id="patient-family-quick-call" class="grid grid-cols-1 gap-2 text-xs">
+              <p class="text-slate-500 font-medium">No family contacts added by your caretaker yet.</p>
             </div>
           </div>
 
@@ -1327,12 +1252,12 @@
         <!-- Pillar 3 -->
         <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-3">
           <div class="w-12 h-12 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center font-bold">
-            <i data-lucide="scan-line" class="w-6 h-6"></i>
+            <i data-lucide="lock" class="w-6 h-6"></i>
           </div>
-          <h3 class="text-lg font-black text-slate-900">Prescription OCR Scanner</h3>
+          <h3 class="text-lg font-black text-slate-900">Strict Per-Person Privacy</h3>
           <p class="text-slate-600 text-sm leading-relaxed">
-            Snap a photo of any standard pharmacy bottle or paper prescription. SilverEase extracts medicine names,
-            dosages, and schedules automatically to prevent manual typing mistakes.
+            Every patient and caregiver account is strictly isolated. Your medications, dose logs, family contacts,
+            and verification photos remain completely private and confidential.
           </p>
         </div>
 
@@ -1405,64 +1330,18 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-        <!-- Left: Hotlines & Direct Contacts (5 cols) -->
-        <div class="lg:col-span-5 space-y-4">
-
-          <!-- Emergency Hotline Card -->
-          <div class="bg-rose-50 border-2 border-rose-200 rounded-3xl p-5 space-y-3">
-            <div class="flex items-center gap-3">
-              <div class="w-12 h-12 bg-rose-600 text-white rounded-2xl flex items-center justify-center shadow-md">
-                <i data-lucide="shield-alert" class="w-6 h-6 animate-pulse"></i>
-              </div>
-              <div>
-                <h3 class="font-black text-rose-950 text-lg">24/7 Family Emergency SOS</h3>
-                <p class="text-xs text-rose-800 font-semibold">Instant Alert Broadcast to Children</p>
-              </div>
-            </div>
-            <p class="text-xs text-rose-900 leading-relaxed font-medium">
-              If an elder needs urgent help, missed a crucial dose, or feels unwell, broadcast an emergency alert to all
-              family members:
+        <!-- Left: Private Family Contacts (5 cols) -->
+        <div id="contact-family-cards" class="lg:col-span-5 space-y-4">
+          <div class="bg-white border border-slate-200 rounded-3xl p-5 space-y-2 shadow-sm">
+            <h3 class="font-black text-slate-900 text-base flex items-center gap-2">
+              <i data-lucide="lock" class="w-4 h-4 text-blue-600"></i>
+              <span>Your Private Family Contacts</span>
+            </h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Sign in to view your private family care circle and emergency phone numbers. Contact details are kept
+              confidential per household.
             </p>
-            <a href="tel:18005550199"
-              class="block w-full text-center bg-rose-600 hover:bg-rose-700 text-white font-black py-3 rounded-xl shadow-md border border-rose-500 transition-all text-base">
-              📞 Call Family SOS: 1-800-555-0199
-            </a>
           </div>
-
-          <!-- Primary Family Caregiver Hotline -->
-          <div class="bg-white border border-slate-200 rounded-3xl p-5 space-y-3 shadow-sm">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 bg-rose-100 text-rose-700 rounded-xl flex items-center justify-center">
-                <i data-lucide="heart" class="w-5 h-5"></i>
-              </div>
-              <div>
-                <h4 class="font-extrabold text-slate-900 text-sm">Primary Family Caregiver</h4>
-                <p class="text-xs text-slate-500">Designated Family Lead</p>
-              </div>
-            </div>
-            <a href="tel:1555CARE99"
-              class="block w-full text-center bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold py-2.5 rounded-xl border border-rose-200 transition-all text-xs">
-              Call Primary Caregiver
-            </a>
-          </div>
-
-          <!-- Secondary Family Caregiver -->
-          <div class="bg-white border border-slate-200 rounded-3xl p-5 space-y-3 shadow-sm">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 bg-blue-100 text-blue-700 rounded-xl flex items-center justify-center">
-                <i data-lucide="user" class="w-5 h-5"></i>
-              </div>
-              <div>
-                <h4 class="font-extrabold text-slate-900 text-sm">Medication Support Lead</h4>
-                <p class="text-xs text-slate-500">Secondary Support</p>
-              </div>
-            </div>
-            <a href="tel:15550199"
-              class="block w-full text-center bg-blue-50 hover:bg-blue-100 text-blue-700 font-extrabold py-2.5 rounded-xl border border-blue-200 transition-all text-xs">
-              Call Support Lead
-            </a>
-          </div>
-
         </div>
 
         <!-- Right: Message Form (7 cols) -->
@@ -1535,64 +1414,9 @@
         </div>
         <h2 class="text-2xl sm:text-3xl font-black text-white font-display">Senior Medication Guidelines & FAQs</h2>
         <p class="text-amber-100 text-sm sm:text-base max-w-2xl leading-relaxed">
-          Comprehensive large-print instructions for voice verification, camera pill photography, pharmacy bottle
-          scanning, and presentation reports.
+          Clear large-print instructions for dose confirmation, live camera pill photo proof, and safe medication
+          storage.
         </p>
-      </div>
-
-      <!-- PRESENTATION FORMAT & WORD DOCUMENT EXPORT CARD -->
-      <div
-        class="bg-gradient-to-br from-blue-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-blue-400/30 space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-blue-500/30 pb-5">
-          <div class="space-y-1.5">
-            <div
-              class="inline-flex items-center gap-2 bg-blue-500/30 text-blue-200 text-xs font-extrabold px-3 py-1 rounded-full border border-blue-400/40">
-              <i data-lucide="file-text" class="w-3.5 h-3.5 text-blue-300"></i>
-              <span>Official Presentation & Project Report</span>
-            </div>
-            <h3 class="text-xl sm:text-2xl font-black text-white font-display">SilverEase Presentation Format</h3>
-            <p class="text-xs sm:text-sm text-blue-200">
-              Slide-by-slide structure, technical architecture, and executive summary formatted for Microsoft Word.
-            </p>
-          </div>
-
-          <button onclick="downloadPresentationDoc()"
-            class="bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm px-5 py-3 rounded-2xl shadow-lg border border-blue-400/50 flex items-center justify-center gap-2 transition-all active:scale-95 shrink-0 cursor-pointer">
-            <i data-lucide="download" class="w-5 h-5"></i>
-            <span>Download in Word (.doc)</span>
-          </button>
-        </div>
-
-        <!-- Presentation Slides Quick Preview -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-          <div class="bg-white/10 rounded-xl p-3.5 border border-white/10 space-y-1">
-            <p class="font-black text-blue-200 uppercase tracking-wider text-[10px]">Slide 1 - 3: Foundation</p>
-            <p class="font-bold text-white text-sm">Title, Problem Statement & Solution</p>
-            <p class="text-slate-300 text-[11px]">Senior adherence challenges, risks of missed doses, and the
-              dual-portal SilverEase solution.</p>
-          </div>
-
-          <div class="bg-white/10 rounded-xl p-3.5 border border-white/10 space-y-1">
-            <p class="font-black text-blue-200 uppercase tracking-wider text-[10px]">Slide 4 - 6: Architecture</p>
-            <p class="font-bold text-white text-sm">Features, Telemetry & Security</p>
-            <p class="text-slate-300 text-[11px]">Role-based access, Caretaker-linked OTP, 4-digit passcodes, and WebRTC
-              photo proof.</p>
-          </div>
-
-          <div class="bg-white/10 rounded-xl p-3.5 border border-white/10 space-y-1">
-            <p class="font-black text-blue-200 uppercase tracking-wider text-[10px]">Slide 7 - 8: Implementation</p>
-            <p class="font-bold text-white text-sm">Technical Stack & Live Demo</p>
-            <p class="text-slate-300 text-[11px]">HTML5, Tailwind CSS, Web Speech API, Canvas camera snapshots, and WCAG
-              AA accessibility.</p>
-          </div>
-
-          <div class="bg-white/10 rounded-xl p-3.5 border border-white/10 space-y-1">
-            <p class="font-black text-blue-200 uppercase tracking-wider text-[10px]">Slide 9 - 10: Outlook</p>
-            <p class="font-bold text-white text-sm">Impact, Roadmap & Conclusions</p>
-            <p class="text-slate-300 text-[11px]">Geriatric independence, nurse reassurance, smart dispenser IoT
-              integrations, and Gemini vision.</p>
-          </div>
-        </div>
       </div>
 
       <!-- Interactive FAQ & Guide Accordions -->
@@ -1609,7 +1433,7 @@
           <p class="text-slate-600 text-sm leading-relaxed pl-12">
             When a reminder appears or you open your schedule, simply tap the large green <strong>"I Took My
               Medicine"</strong> button. SilverEase immediately logs your dose, records the exact timestamp, and
-            synchronizes with your caregiver's dashboard.
+            synchronizes privately with your caretaker's dashboard.
           </p>
         </div>
 
@@ -1621,30 +1445,15 @@
             <h3 class="font-black text-slate-900 text-base sm:text-lg">Taking a Pill Verification Photo</h3>
           </div>
           <p class="text-slate-600 text-sm leading-relaxed pl-12">
-            Click "Take Pill Verification Photo" in the alarm window. Hold your tablet or phone steady over the pill or
-            water glass. Click "Capture Photo Proof". A secure snapshot is uploaded to your caretaker's private gallery
-            as visual reassurance.
+            Hold your tablet or phone steady over the pill or water glass and tap "Snap Photo Manually" or let the
+            camera capture automatically. A private snapshot is uploaded strictly to your own caretaker's gallery.
           </p>
         </div>
 
         <!-- Guide 3 -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
           <div class="flex items-center gap-3">
-            <div class="w-9 h-9 bg-purple-100 text-purple-700 rounded-xl flex items-center justify-center font-black">3
-            </div>
-            <h3 class="font-black text-slate-900 text-base sm:text-lg">Scanning Prescription Labels (OCR)</h3>
-          </div>
-          <p class="text-slate-600 text-sm leading-relaxed pl-12">
-            In the Patient Portal, click "Scan Prescription OCR". Upload a clear picture of your prescription paper or
-            pill bottle label. The system reads the drug name, strength (e.g. 500mg), and scheduled intake times
-            automatically.
-          </p>
-        </div>
-
-        <!-- Guide 4 -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
-          <div class="flex items-center gap-3">
-            <div class="w-9 h-9 bg-amber-100 text-amber-700 rounded-xl flex items-center justify-center font-black">4
+            <div class="w-9 h-9 bg-amber-100 text-amber-700 rounded-xl flex items-center justify-center font-black">3
             </div>
             <h3 class="font-black text-slate-900 text-base sm:text-lg">General Senior Pill Storage Safety</h3>
           </div>
@@ -1816,6 +1625,14 @@
           </div>
 
           <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-4 text-center">
+            <div class="space-y-1.5 text-left">
+              <label class="block text-xs font-black text-slate-700 uppercase tracking-wider">
+                Registered Mobile Number
+              </label>
+              <input type="tel" id="modal-patient-phone-input" placeholder="Enter your registered mobile number"
+                class="w-full bg-white border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all" />
+            </div>
+
             <div class="space-y-1">
               <label class="block text-xs font-black text-slate-700 uppercase tracking-wider">
                 Enter Your 4-Digit Passcode
@@ -1860,14 +1677,6 @@
               <span>Enter Patient Portal</span>
             </button>
           </div>
-
-          <!-- Quick Select Registered Patients (if available) -->
-          <div id="modal-patient-quick-list-container" class="space-y-2 pt-2 border-t border-slate-200">
-            <p class="text-xs text-slate-500 font-semibold text-center">Or select registered elder profile:</p>
-            <div id="modal-patient-quick-list" class="flex flex-wrap gap-2 justify-center">
-              <!-- Dynamically populated -->
-            </div>
-          </div>
         </div>
 
         <!-- ============================================== -->
@@ -1903,7 +1712,7 @@
               <label class="block text-xs font-semibold text-slate-700">Email Address or Mobile Number</label>
               <div class="relative">
                 <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-                <input type="text" id="caregiver-input-email" placeholder="e.g. name@example.com or phone"
+                <input type="text" id="caregiver-input-email" placeholder="Email or mobile number"
                   class="w-full bg-white border border-slate-300 rounded-lg pl-9 pr-3 py-2 text-slate-900 text-xs sm:text-sm font-medium focus:border-slate-900 focus:outline-none" />
               </div>
             </div>
@@ -1931,19 +1740,19 @@
             class="hidden space-y-3 bg-slate-50/70 p-4 rounded-xl border border-slate-200">
             <div class="space-y-1">
               <label class="block text-xs font-semibold text-slate-700">Full Name *</label>
-              <input type="text" id="modal-cg-reg-name" placeholder="e.g. Sarah Jenkins"
+              <input type="text" id="modal-cg-reg-name" placeholder="Full name"
                 class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium focus:border-slate-900 focus:outline-none" />
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div class="space-y-1">
                 <label class="block text-xs font-semibold text-slate-700">Email *</label>
-                <input type="email" id="modal-cg-reg-email" placeholder="name@example.com"
+                <input type="email" id="modal-cg-reg-email" placeholder="Email address"
                   class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium focus:border-slate-900 focus:outline-none" />
               </div>
               <div class="space-y-1">
                 <label class="block text-xs font-semibold text-slate-700">Mobile Phone *</label>
-                <input type="tel" id="modal-cg-reg-phone" placeholder="+1 555-0199"
+                <input type="tel" id="modal-cg-reg-phone" placeholder="Mobile number"
                   class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium focus:border-slate-900 focus:outline-none" />
               </div>
             </div>
@@ -1957,7 +1766,6 @@
                   <option value="Son & Care Supporter">Son</option>
                   <option value="Spouse">Spouse</option>
                   <option value="Family Caretaker">Family Caretaker</option>
-                  <option value="Registered Nurse">Registered Nurse</option>
                 </select>
               </div>
               <div class="space-y-1">
@@ -2011,87 +1819,60 @@
       <!-- Modal Body -->
       <div class="p-5 sm:p-6 space-y-5">
 
-        <!-- STEP 1: PATIENT INFORMATION -->
+        <!-- REGISTER PRIVATE ELDER PROFILE -->
         <div id="otp-step-1" class="space-y-4">
           <div
             class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-900 font-medium flex items-center gap-2">
-            <i data-lucide="heart" class="w-5 h-5 flex-shrink-0 text-emerald-600"></i>
-            <span>Register Mom, Dad or a loved one. A simple 4-digit passcode is created so they can sign in with one
-              tap.</span>
+            <i data-lucide="lock" class="w-5 h-5 flex-shrink-0 text-emerald-600"></i>
+            <span>Register Mom, Dad or a loved one under your private account. Only you and your elder (using their mobile number + 4-digit passcode) can view their schedule.</span>
           </div>
 
           <div class="space-y-3">
             <div>
               <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1">Parent / Elder
                 Full Name *</label>
-              <input type="text" id="new-patient-name" placeholder="e.g. Elder's Full Name"
+              <input type="text" id="new-patient-name" placeholder="Full name"
                 class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 text-sm font-bold focus:border-emerald-500 focus:bg-white focus:outline-none" />
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1">Mobile Number
+                <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1">Elder Mobile Number
                   *</label>
-                <input type="text" id="new-patient-phone" value="" placeholder="+1 234 567 8900"
+                <input type="tel" id="new-patient-phone" value="" placeholder="Mobile number"
                   class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 text-sm font-bold focus:border-emerald-500 focus:bg-white focus:outline-none" />
               </div>
 
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1">4-Digit Patient Passcode *</label>
+                <input type="password" id="new-patient-passcode" maxlength="4" value="" placeholder="4 digits"
+                  class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 text-sm font-bold tracking-widest text-center focus:border-emerald-500 focus:bg-white focus:outline-none font-mono" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1">Elder's
-                  Age</label>
-                <input type="number" id="new-patient-age" value="" placeholder="75"
+                  Age (Optional)</label>
+                <input type="number" id="new-patient-age" value="" placeholder="Age"
+                  class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 text-sm font-bold focus:border-emerald-500 focus:bg-white focus:outline-none" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1">Primary Medicine
+                  (Optional)</label>
+                <input type="text" id="new-patient-med" value="" placeholder="Medicine name - dosage"
                   class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 text-sm font-bold focus:border-emerald-500 focus:bg-white focus:outline-none" />
               </div>
             </div>
-
-            <div>
-              <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1">Primary Medicine
-                (Optional)</label>
-              <input type="text" id="new-patient-med" placeholder="e.g. Medication name & dose"
-                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 text-sm font-bold focus:border-emerald-500 focus:bg-white focus:outline-none" />
-            </div>
           </div>
 
-          <button onclick="sendPatientOtp()"
-            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base py-3.5 rounded-xl shadow-md flex items-center justify-center gap-2 transition-all">
-            <i data-lucide="send" class="w-5 h-5"></i>
-            <span>Send Verification OTP SMS to Family Phone</span>
-          </button>
-        </div>
+          <div id="add-patient-error-msg" class="hidden text-xs font-bold text-rose-600"></div>
 
-        <!-- STEP 2: ENTER OTP CODE -->
-        <div id="otp-step-2" class="hidden space-y-4">
-
-          <!-- SIMULATED SMS BANNER FOR EASY TESTING -->
-          <div
-            class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 text-amber-900 text-xs sm:text-sm font-extrabold flex items-start gap-3">
-            <i data-lucide="smartphone" class="w-6 h-6 text-amber-600 flex-shrink-0 mt-0.5"></i>
-            <div>
-              <p class="text-amber-800 font-black uppercase text-[10px]">Simulated Patient SMS Notification</p>
-              <p id="simulated-sms-text" class="text-slate-900 text-xs mt-0.5">Your CareSync Patient Verification OTP
-                Code is: <strong class="text-amber-700 text-base" id="generated-otp-display">------</strong></p>
-            </div>
-          </div>
-
-          <div class="text-center space-y-2">
-            <p class="text-sm font-extrabold text-slate-900">Enter the 6-digit OTP code sent to patient:</p>
-            <p class="text-xs text-slate-500" id="otp-sent-phone-display">Recipient Phone</p>
-          </div>
-
-          <!-- 6-Digit OTP Box -->
-          <div class="flex justify-center items-center gap-2">
-            <input type="text" id="otp-input-code" maxlength="6" value="" placeholder="••••••"
-              class="w-48 bg-slate-50 border-2 border-slate-300 rounded-2xl px-4 py-3 text-center text-2xl font-black text-slate-900 tracking-widest focus:border-emerald-500 focus:bg-white focus:outline-none" />
-          </div>
-
-          <button onclick="verifyAndRegisterPatientOtp()"
-            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base py-3.5 rounded-xl shadow-md flex items-center justify-center gap-2 transition-all">
-            <i data-lucide="check-circle" class="w-5 h-5"></i>
-            <span>Verify OTP & Register Patient</span>
-          </button>
-
-          <button onclick="resetOtpStep()" class="w-full text-xs text-slate-500 hover:text-slate-900 font-bold py-1">
-            ← Change Patient Details
+          <button type="button" onclick="registerPatientDirect()"
+            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base py-3.5 rounded-xl shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer">
+            <i data-lucide="user-plus" class="w-5 h-5"></i>
+            <span>Create Private Elder Profile</span>
           </button>
         </div>
 
@@ -2130,7 +1911,7 @@
         <div class="space-y-3">
           <div>
             <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1">Full Name *</label>
-            <input type="text" id="family-member-name" placeholder="e.g. Family Member Name"
+            <input type="text" id="family-member-name" placeholder="Full name"
               class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 text-sm font-bold focus:border-emerald-500 focus:bg-white focus:outline-none" />
           </div>
 
@@ -2152,7 +1933,7 @@
             <div>
               <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1">Mobile Phone
                 *</label>
-              <input type="tel" id="family-member-phone" placeholder="+1 234 567 8900"
+              <input type="tel" id="family-member-phone" placeholder="Mobile number"
                 class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 text-sm font-bold focus:border-emerald-500 focus:bg-white focus:outline-none" />
             </div>
           </div>
@@ -2160,7 +1941,7 @@
           <div>
             <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1">Care Role &
               Responsibilities</label>
-            <input type="text" id="family-member-duty" placeholder="e.g. Weekend visits & medicine check-ins"
+            <input type="text" id="family-member-duty" placeholder="Care role or notes"
               class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 text-sm font-bold focus:border-emerald-500 focus:bg-white focus:outline-none" />
           </div>
         </div>
@@ -2521,14 +2302,14 @@
               <div>
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Medicine
                   Name:</label>
-                <input type="text" id="custom-med-name" required placeholder="e.g., Metformin, Amlodipine"
+                <input type="text" id="custom-med-name" required placeholder="Medicine name"
                   class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-blue-600" />
               </div>
 
               <div>
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Dosage /
                   Strength:</label>
-                <input type="text" id="custom-med-dosage" required placeholder="e.g., 500mg, 10mg, 1 Tablet"
+                <input type="text" id="custom-med-dosage" required placeholder="Dosage (e.g. 500mg)"
                   class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-blue-600" />
               </div>
             </div>
@@ -2549,7 +2330,7 @@
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Scheduled
                   Time:</label>
                 <div class="flex gap-2">
-                  <input type="text" id="custom-med-time" required value="08:00 AM" placeholder="08:00 AM"
+                  <input type="text" id="custom-med-time" required value="" placeholder="08:00 AM"
                     class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-blue-600" />
                 </div>
               </div>
@@ -2585,7 +2366,7 @@
               <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Doctor's
                 Instructions:</label>
               <input type="text" id="custom-med-instructions"
-                placeholder="e.g., Take with a full glass of water after meals." value="Take with water as directed."
+                placeholder="Instructions (e.g., take with water after meals)" value=""
                 class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600" />
             </div>
 
@@ -2729,21 +2510,90 @@
       });
     });
 
-    // Synchronize data from backend REST API
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function clearClientSessionState() {
+      state.isAuthenticated = false;
+      state.currentUser = null;
+      state.activePatientId = null;
+      state.patients = [];
+      state.familyMembers = [];
+      state.schedulesByPatient = {};
+      state.logs = [];
+      state.photoProofs = [];
+      state.currentAlarmMed = null;
+    }
+
+    function clearAllFormInputs() {
+      [
+        'patient-phone-input', 'patient-passcode-input',
+        'modal-patient-phone-input', 'modal-patient-passcode-input',
+        'gateway-caregiver-email', 'gateway-caregiver-pin',
+        'cg-reg-name', 'cg-reg-email', 'cg-reg-phone', 'cg-reg-pin',
+        'caregiver-input-email', 'caregiver-input-pin',
+        'modal-cg-reg-name', 'modal-cg-reg-email', 'modal-cg-reg-phone', 'modal-cg-reg-pin',
+        'new-patient-name', 'new-patient-phone', 'new-patient-passcode', 'new-patient-age', 'new-patient-med',
+        'family-member-name', 'family-member-phone', 'family-member-duty',
+        'custom-med-name', 'custom-med-dosage', 'custom-med-time', 'custom-med-instructions',
+        'contact-name', 'contact-phone', 'contact-message'
+      ].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+    }
+
+    // Synchronize data strictly for the currently authenticated user
     async function refreshBackendData() {
-      if (!state.backendConnected) return;
+      if (!state.backendConnected || !state.isAuthenticated || !state.currentUser) {
+        state.patients = [];
+        state.familyMembers = [];
+        state.schedulesByPatient = {};
+        state.logs = [];
+        state.photoProofs = [];
+        return;
+      }
+
+      // Reset before loading so previous user data can never persist
+      state.patients = [];
+      state.familyMembers = [];
+      state.schedulesByPatient = {};
+      state.logs = [];
+      state.photoProofs = [];
 
       try {
-        if (state.isAuthenticated && (state.currentUser?.role === 'caregiver' || state.currentUser?.role === 'nurse')) {
-          const pRes = await API.getPatients().catch(() => null);
-          if (pRes && pRes.patients && pRes.patients.length) {
+        if (state.currentUser.role === 'caregiver') {
+          const [pRes, fRes] = await Promise.all([
+            API.getPatients().catch(() => null),
+            API.getFamily().catch(() => null),
+          ]);
+          if (pRes && Array.isArray(pRes.patients)) {
             state.patients = pRes.patients;
-            if (!state.activePatientId) {
-              state.activePatientId = state.patients[0].id;
+            if (!state.activePatientId || !state.patients.some(p => p.id === state.activePatientId)) {
+              state.activePatientId = state.patients.length > 0 ? state.patients[0].id : null;
             }
+          } else {
+            state.activePatientId = null;
           }
-          const fRes = await API.getFamily().catch(() => null);
-          if (fRes && fRes.familyMembers && fRes.familyMembers.length) {
+          if (fRes && Array.isArray(fRes.familyMembers)) {
+            state.familyMembers = fRes.familyMembers;
+          }
+        } else if (state.currentUser.role === 'patient') {
+          state.activePatientId = state.currentUser.sub || state.currentUser.id;
+          const [pRes, fRes] = await Promise.all([
+            API.getPatient(state.activePatientId).catch(() => null),
+            API.getFamily().catch(() => null),
+          ]);
+          if (pRes && pRes.patient) {
+            state.patients = [pRes.patient];
+          }
+          if (fRes && Array.isArray(fRes.familyMembers)) {
             state.familyMembers = fRes.familyMembers;
           }
         }
@@ -2755,13 +2605,13 @@
             API.getPhotos(state.activePatientId)
           ]);
 
-          if (medRes.status === 'fulfilled' && medRes.value && medRes.value.medications) {
+          if (medRes.status === 'fulfilled' && medRes.value && Array.isArray(medRes.value.medications)) {
             state.schedulesByPatient[state.activePatientId] = medRes.value.medications;
           }
-          if (logRes.status === 'fulfilled' && logRes.value && logRes.value.logs) {
+          if (logRes.status === 'fulfilled' && logRes.value && Array.isArray(logRes.value.logs)) {
             state.logs = logRes.value.logs;
           }
-          if (photoRes.status === 'fulfilled' && photoRes.value && photoRes.value.photoProofs) {
+          if (photoRes.status === 'fulfilled' && photoRes.value && Array.isArray(photoRes.value.photoProofs)) {
             state.photoProofs = photoRes.value.photoProofs;
           }
         }
@@ -2777,17 +2627,16 @@
 
       // Check backend health
       try {
-        const health = await API.health();
+        await API.health();
         state.backendConnected = true;
-        showToast('🟢 Connected to SilverEase Backend Database', 'success');
       } catch (err) {
         state.backendConnected = false;
-        console.log('Running in client-side demo mode');
+        console.warn('SilverEase backend is currently unreachable.');
       }
 
       // Restore session if valid JWT token exists
       const token = API.getToken();
-      if (token) {
+      if (token && state.backendConnected) {
         try {
           const meRes = await API.getMe();
           if (meRes && meRes.user) {
@@ -2799,7 +2648,10 @@
           }
         } catch (e) {
           API.setToken(null);
+          clearClientSessionState();
         }
+      } else if (token && !state.backendConnected) {
+        clearClientSessionState();
       }
 
       await refreshBackendData();
@@ -2812,10 +2664,12 @@
       updateAdherenceMetrics();
       updateHomeDashboard();
       renderFamilyCircle();
+      renderPatientQuickCallContacts();
+      renderContactFamilyCards();
 
       if (state.isAuthenticated && state.currentUser) {
         if (state.currentUser.role === 'patient') switchView('patient');
-        else if (state.currentUser.role === 'caregiver' || state.currentUser.role === 'nurse') switchView('caregiver');
+        else if (state.currentUser.role === 'caregiver') switchView('caregiver');
         else switchView('home');
       } else {
         switchView('home');
@@ -2867,27 +2721,35 @@
       }
     }
 
-    // Handle Senior Patient Passcode Login
-    async function handlePatientPasscodeLogin(overridePasscode) {
+    // Handle Senior Patient Phone + Passcode Login
+    async function handlePatientPasscodeLogin() {
+      const authModal = document.getElementById('auth-portal-modal');
+      const modalOpen = authModal && !authModal.classList.contains('hidden');
+
+      const modalPhone = document.getElementById('modal-patient-phone-input');
+      const pagePhone = document.getElementById('patient-phone-input');
       const modalPin = document.getElementById('modal-patient-passcode-input');
       const pagePin = document.getElementById('patient-passcode-input');
-      const passcode = overridePasscode || (modalPin && modalPin.value.trim()) || (pagePin && pagePin.value.trim()) || '';
+
+      const phone = (modalOpen ? (modalPhone?.value || '') : (pagePhone?.value || modalPhone?.value || '')).trim();
+      const passcode = (modalOpen ? (modalPin?.value || '') : (pagePin?.value || modalPin?.value || '')).trim();
 
       const errEl = document.getElementById('modal-patient-error-msg');
       if (errEl) errEl.classList.add('hidden');
 
-      if (!passcode) {
+      if (!phone || !passcode) {
+        const msg = 'Please enter both your registered mobile number and 4-digit passcode.';
         if (errEl) {
-          errEl.innerText = 'Please enter your 4-digit passcode.';
+          errEl.innerText = msg;
           errEl.classList.remove('hidden');
+        } else {
+          alert(msg);
         }
-        if (modalPin) modalPin.focus();
-        else if (pagePin) pagePin.focus();
         return;
       }
 
       try {
-        const res = await API.loginPasscode({ passcode });
+        const res = await API.loginPasscode({ phone, passcode });
         if (res && res.token) {
           API.setToken(res.token);
           state.isAuthenticated = true;
@@ -2896,38 +2758,32 @@
           const patientObj = res.patient || res.user || {};
           state.activePatientId = patientObj.id || (res.user ? res.user.id : null);
 
-          if (patientObj && patientObj.id) {
-            const existingIdx = state.patients.findIndex(p => p.id === patientObj.id);
-            if (existingIdx >= 0) {
-              state.patients[existingIdx] = { ...state.patients[existingIdx], ...patientObj };
-            } else {
-              state.patients.push(patientObj);
-            }
-          }
-
           await refreshBackendData();
           updateUserBadge();
+          renderSchedule();
+          renderPatientQuickCallContacts();
+          renderContactFamilyCards();
+          updateAdherenceMetrics();
           closePortalAccessModal();
           switchView('patient');
 
+          if (modalPhone) modalPhone.value = '';
+          if (pagePhone) pagePhone.value = '';
           if (modalPin) modalPin.value = '';
           if (pagePin) pagePin.value = '';
           return;
         }
       } catch (err) {
         console.warn('Patient passcode login error:', err);
+        const msg = err.message || 'Invalid mobile number or passcode.';
         if (errEl) {
-          errEl.innerText = err.message || 'Invalid security passcode. Please check with your caretaker.';
+          errEl.innerText = msg;
           errEl.classList.remove('hidden');
+        } else {
+          alert(msg);
         }
-        if (modalPin) {
-          modalPin.value = '';
-          modalPin.focus();
-        }
-        if (pagePin) {
-          pagePin.value = '';
-          pagePin.focus();
-        }
+        if (modalPin) modalPin.value = '';
+        if (pagePin) pagePin.value = '';
       }
     }
 
@@ -2967,65 +2823,41 @@
       const name = document.getElementById('cg-reg-name')?.value.trim();
       const email = document.getElementById('cg-reg-email')?.value.trim();
       const phone = document.getElementById('cg-reg-phone')?.value.trim();
-      const role = document.getElementById('cg-reg-role')?.value || 'Family Caregiver';
+      const role = document.getElementById('cg-reg-role')?.value || 'Family Caretaker';
       const pin = document.getElementById('cg-reg-pin')?.value.trim();
-      const parentName = document.getElementById('cg-reg-parent-name')?.value.trim();
 
       if (!name) {
-        showToast('Please enter your full name.', 'warning');
+        alert('Please enter your full name.');
         return;
       }
       if (!email && !phone) {
-        showToast('Please enter your email or mobile phone number.', 'warning');
+        alert('Please enter your email or mobile phone number.');
         return;
       }
-      if (!pin || pin.length < 4) {
-        showToast('Please create a 4 to 6 digit security PIN.', 'warning');
+      if (!pin || pin.length < 4 || pin.length > 6 || !/^\d+$/.test(pin)) {
+        alert('Please create a 4 to 6 digit numeric security PIN.');
         return;
       }
 
       try {
-        const payload = { name, email, phone, role, pin, parentName };
+        const payload = { name, email, phone, role, pin };
         const res = await API.registerCaregiver(payload);
         if (res && res.token) {
           API.setToken(res.token);
           state.isAuthenticated = true;
           state.currentUser = res.user;
+          state.activePatientId = null;
 
           await refreshBackendData();
-          if (res.linkedPatient && res.linkedPatient.id) {
-            state.activePatientId = res.linkedPatient.id;
-          } else if (!state.activePatientId && state.patients.length > 0) {
-            state.activePatientId = state.patients[0].id;
-          }
           updateUserBadge();
+          clearAllFormInputs();
           switchView('caregiver');
-
-          speakText(`Welcome ${res.user.name}. Your Caretaker account is active.`);
-          showToast(`Account created successfully! Welcome, ${res.user.name}`, 'success');
           return;
         }
       } catch (err) {
         console.warn('Backend caregiver registration error:', err.message);
-        showToast(err.message || 'Registration failed. Please check inputs.', 'error');
-        return;
+        alert(err.message || 'Registration failed. Please check inputs.');
       }
-
-      // Offline fallback
-      state.isAuthenticated = true;
-      state.currentUser = {
-        id: 'c_' + Date.now(),
-        name: name,
-        role: 'caregiver',
-        email: email,
-        phone: phone,
-        relation: role,
-      };
-
-      updateUserBadge();
-      switchView('caregiver');
-      speakText(`Welcome ${name}.`);
-      showToast(`Account created! Welcome, ${name}`, 'success');
     }
 
     // Authenticate Caretaker
@@ -3035,8 +2867,8 @@
       const email = emailEl ? emailEl.value.trim() : '';
       const pin = pinEl ? pinEl.value.trim() : '';
 
-      if (!pin) {
-        showToast('Please enter your Family Security PIN.', 'warning');
+      if (!email || !pin) {
+        alert('Please enter your email or mobile number and your Security PIN.');
         return;
       }
 
@@ -3046,52 +2878,36 @@
           API.setToken(res.token);
           state.isAuthenticated = true;
           state.currentUser = res.user;
+          state.activePatientId = null;
 
           await refreshBackendData();
-          if (!state.activePatientId && state.patients.length > 0) {
-            state.activePatientId = state.patients[0].id;
-          }
           updateUserBadge();
+          clearAllFormInputs();
           switchView('caregiver');
-
-          speakText(`Family Caretaker access granted. Welcome ${res.user.name}.`);
-          showToast(`Caretaker Authenticated: ${res.user.name}`, 'success');
           return;
         }
       } catch (err) {
-        speakText('Incorrect family PIN code.');
-        showToast(err.message || 'Invalid PIN.', 'error');
-        return;
+        alert(err.message || 'Invalid email/phone or security PIN.');
       }
-
-      // Offline fallback
-      const cName = email ? (email.split('@')[0].replace('.', ' ')) : 'Family Caretaker';
-      state.isAuthenticated = true;
-      state.currentUser = {
-        id: 'c1',
-        name: cName,
-        role: 'caregiver',
-        email: email
-      };
-
-      updateUserBadge();
-      switchView('caregiver');
-      speakText('Family Caretaker access granted.');
-      showToast(`Authenticated as Caretaker (${cName})`, 'success');
     }
 
     // User Logout Handler
     async function handleLogout() {
       await API.logout().catch(() => { });
-      state.isAuthenticated = false;
-      state.currentUser = null;
-      state.activePatientId = null;
+      clearClientSessionState();
+      clearAllFormInputs();
 
       updateUserBadge();
+      populatePatientDropdown();
+      renderSchedule();
+      renderCaregiverMedications();
+      renderCaregiverLogs();
+      renderPhotoGallery();
+      renderFamilyCircle();
+      renderPatientQuickCallContacts();
+      renderContactFamilyCards();
+      updateAdherenceMetrics();
       switchView('home');
-
-      speakText('You have signed out.');
-      showToast('Signed out of SilverEase.', 'info');
     }
 
     // Update Home Dashboard Elements
@@ -3183,7 +2999,7 @@
       }
 
       // Caretaker Portal Guard: requires caregiver authentication
-      if (viewName === 'caregiver' && (!state.isAuthenticated || (state.currentUser?.role !== 'caregiver' && state.currentUser?.role !== 'nurse'))) {
+      if (viewName === 'caregiver' && (!state.isAuthenticated || state.currentUser?.role !== 'caregiver')) {
         openPortalAccessModal('caregiver');
         return;
       }
@@ -3227,6 +3043,9 @@
         updateAdherenceMetrics();
       } else if (viewName === 'patient') {
         renderSchedule();
+        renderPatientQuickCallContacts();
+      } else if (viewName === 'contact') {
+        renderContactFamilyCards();
       }
 
       if (window.lucide) lucide.createIcons();
@@ -3236,9 +3055,8 @@
     // Contact Form Handler
     function handleContactFormSubmit(event) {
       event.preventDefault();
-      const name = document.getElementById('contact-name').value;
-      speakText(`Thank you ${name}. Your message has been sent to our care team.`);
-      showToast(`Note sent to Caregiver & Nurse! We will reply shortly.`, 'success');
+      document.getElementById('contact-name').value = '';
+      document.getElementById('contact-phone').value = '';
       document.getElementById('contact-message').value = '';
     }
 
@@ -3270,17 +3088,12 @@
     }
 
     // Change Active Patient in Caregiver Dashboard
-    function changeActivePatient(patientId) {
+    async function changeActivePatient(patientId) {
       if (!patientId) return;
       state.activePatientId = patientId;
 
-      const p = state.patients.find(item => item.id === patientId);
-      if (p && state.currentUser && state.currentUser.role === 'patient') {
-        state.currentUser.id = p.id;
-        state.currentUser.name = p.name;
-        updateUserBadge();
-      }
-
+      await refreshBackendData();
+      populatePatientDropdown();
       updateCaretakerElderLabels();
       renderSchedule();
       renderCaregiverMedications();
@@ -3288,8 +3101,6 @@
       renderPhotoGallery();
       updateAdherenceMetrics();
       renderFamilyCircle();
-
-      showToast(`Selected Elder: ${p ? p.name : 'Updated'}`, 'info');
     }
 
     // Render Caregiver Medications List in Dashboard
@@ -3365,7 +3176,11 @@
 
       container.innerHTML = state.familyMembers.map((m, index) => {
         const avatarGradient = index === 0 ? 'from-rose-500 to-pink-600' : index === 1 ? 'from-blue-600 to-indigo-600' : 'from-purple-600 to-indigo-600';
-        const initials = m.name.split(' ').map(n => n[0]).join('');
+        const safeName = escapeHtml(m.name || '');
+        const safeRole = escapeHtml(m.role || '');
+        const safeDuty = escapeHtml(m.duty || '');
+        const safePhone = escapeHtml(m.phone || '');
+        const initials = (m.name || '').split(' ').map(n => n[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || 'F';
         return `
           <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/90 shadow-2xs space-y-3 flex flex-col justify-between">
             <div class="space-y-2">
@@ -3375,28 +3190,91 @@
                     ${initials}
                   </div>
                   <div>
-                    <p class="font-black text-slate-900 text-sm">${m.name}</p>
+                    <p class="font-black text-slate-900 text-sm">${safeName}</p>
                     <span class="text-[11px] font-extrabold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md border border-emerald-200">
-                      ${m.role}
+                      ${safeRole}
                     </span>
                   </div>
                 </div>
                 ${m.isPrimary ? '<span class="text-[10px] font-black text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full border border-rose-200">Primary</span>' : ''}
               </div>
-              <p class="text-xs text-slate-600 font-medium leading-relaxed">${m.duty}</p>
+              <p class="text-xs text-slate-600 font-medium leading-relaxed">${safeDuty}</p>
             </div>
             <div class="pt-2 border-t border-slate-200/80 flex items-center justify-between text-xs">
-              <a href="tel:${m.phone}" class="font-bold text-blue-700 hover:text-blue-800 flex items-center gap-1">
-                <i data-lucide="phone" class="w-3.5 h-3.5"></i> ${m.phone}
-              </a>
+              ${safePhone ? `<a href="tel:${safePhone}" class="font-bold text-blue-700 hover:text-blue-800 flex items-center gap-1"><i data-lucide="phone" class="w-3.5 h-3.5"></i> ${safePhone}</a>` : '<span class="text-slate-400">No phone added</span>'}
               <span class="text-[11px] font-bold text-slate-500 flex items-center gap-1">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> SMS On
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Private Circle
               </span>
             </div>
           </div>
         `;
       }).join('');
 
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderPatientQuickCallContacts() {
+      const container = document.getElementById('patient-family-quick-call');
+      if (!container) return;
+
+      const contacts = (state.familyMembers || []).filter(m => m.phone);
+      if (!state.isAuthenticated || contacts.length === 0) {
+        container.innerHTML = '<p class="text-slate-500 font-medium">No family contacts added by your caretaker yet.</p>';
+        return;
+      }
+
+      container.innerHTML = contacts.map((m, idx) => {
+        const isPrimary = m.isPrimary || idx === 0;
+        const cls = isPrimary
+          ? 'p-2.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl font-extrabold text-rose-900 flex items-center justify-between transition-colors'
+          : 'p-2.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl font-extrabold text-blue-900 flex items-center justify-between transition-colors';
+        return `
+          <a href="tel:${escapeHtml(m.phone)}" class="${cls}">
+            <span>${escapeHtml(m.name)} (${escapeHtml(m.role)})</span>
+            <span class="text-[10px] font-bold">${escapeHtml(m.phone)}</span>
+          </a>
+        `;
+      }).join('');
+    }
+
+    function renderContactFamilyCards() {
+      const container = document.getElementById('contact-family-cards');
+      if (!container) return;
+
+      const contacts = (state.familyMembers || []).filter(m => m.phone);
+      if (!state.isAuthenticated || contacts.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white border border-slate-200 rounded-3xl p-5 space-y-2 shadow-sm">
+            <h3 class="font-black text-slate-900 text-base flex items-center gap-2">
+              <i data-lucide="lock" class="w-4 h-4 text-blue-600"></i>
+              <span>Your Private Family Contacts</span>
+            </h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              ${state.isAuthenticated ? 'No family contacts with phone numbers added to your care circle yet.' : 'Sign in to view your private family care circle and emergency phone numbers. Contact details are kept confidential per household.'}
+            </p>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = contacts.map((m) => `
+        <div class="bg-white border border-slate-200 rounded-3xl p-5 space-y-3 shadow-sm">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-blue-100 text-blue-700 rounded-xl flex items-center justify-center">
+              <i data-lucide="user" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h4 class="font-extrabold text-slate-900 text-sm">${escapeHtml(m.name)}</h4>
+              <p class="text-xs text-slate-500">${escapeHtml(m.role)}</p>
+            </div>
+          </div>
+          <a href="tel:${escapeHtml(m.phone)}"
+            class="block w-full text-center bg-blue-50 hover:bg-blue-100 text-blue-700 font-extrabold py-2.5 rounded-xl border border-blue-200 transition-all text-xs">
+            Call ${escapeHtml(m.phone)}
+          </a>
+        </div>
+      `).join('');
       if (window.lucide) lucide.createIcons();
     }
 
@@ -3418,7 +3296,7 @@
       const duty = document.getElementById('family-member-duty').value.trim() || 'Family Care Supporter';
 
       if (!name || !phone) {
-        showToast('Please enter a name and phone number.', 'warning');
+        alert('Please enter a name and phone number.');
         return;
       }
 
@@ -3427,37 +3305,17 @@
         if (res && res.familyMember) {
           await refreshBackendData();
           renderFamilyCircle();
+          renderPatientQuickCallContacts();
+          renderContactFamilyCards();
           closeAddFamilyMemberModal();
           document.getElementById('family-member-name').value = '';
           document.getElementById('family-member-phone').value = '';
           document.getElementById('family-member-duty').value = '';
-
-          speakText(`${name} added to family circle.`);
-          showToast(`❤️ Added ${name} (${role}) to Family Circle!`, 'success');
           return;
         }
       } catch (err) {
-        console.warn('Saving family member in local fallback mode');
+        alert(err.message || 'Could not save family member. Please ensure you are signed in.');
       }
-
-      state.familyMembers.push({
-        id: 'f_' + Date.now(),
-        name: name,
-        role: role,
-        phone: phone,
-        duty: duty,
-        alerts: true,
-        isPrimary: false
-      });
-
-      renderFamilyCircle();
-      closeAddFamilyMemberModal();
-      document.getElementById('family-member-name').value = '';
-      document.getElementById('family-member-phone').value = '';
-      document.getElementById('family-member-duty').value = '';
-
-      speakText(`${name} added to family circle.`);
-      showToast(`❤️ Added ${name} (${role}) to Family Circle!`, 'success');
     }
 
     // Render Today's Dosage Schedule
@@ -3587,7 +3445,6 @@
 
       modal.classList.remove('hidden');
       switchModalPortalTab(initialTab);
-      populateModalPatientQuickList();
 
       if (window.lucide) lucide.createIcons();
     }
@@ -3645,8 +3502,8 @@
 
       if (tab === 'patient') {
         setTimeout(() => {
-          const pin = document.getElementById('modal-patient-passcode-input');
-          if (pin) pin.focus();
+          const phone = document.getElementById('modal-patient-phone-input');
+          if (phone) phone.focus();
         }, 150);
       } else if (tab === 'caregiver') {
         setTimeout(() => {
@@ -3656,32 +3513,6 @@
       }
 
       if (window.lucide) lucide.createIcons();
-    }
-
-    function populateModalPatientQuickList() {
-      const container = document.getElementById('modal-patient-quick-list');
-      if (!container) return;
-
-      if (!state.patients || state.patients.length === 0) {
-        container.innerHTML = '<span class="text-xs text-slate-400">Default demo: Passcode 1234</span>';
-        return;
-      }
-
-      container.innerHTML = state.patients.map(p => `
-        <button type="button" onclick="selectQuickPatientPasscode('${p.passcode || '1234'}')"
-          class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-300 text-slate-800 transition-all cursor-pointer shadow-2xs">
-          <i data-lucide="user" class="w-3.5 h-3.5 text-blue-600"></i>
-          <span>${p.name} (PIN: ${p.passcode || '1234'})</span>
-        </button>
-      `).join('');
-
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function selectQuickPatientPasscode(passcode) {
-      const input = document.getElementById('modal-patient-passcode-input');
-      if (input) input.value = passcode;
-      handlePatientPasscodeLogin(passcode);
     }
 
     // Legacy handler aliases for complete backwards compatibility
@@ -3725,7 +3556,7 @@
       const name = document.getElementById('modal-cg-reg-name')?.value.trim();
       const email = document.getElementById('modal-cg-reg-email')?.value.trim();
       const phone = document.getElementById('modal-cg-reg-phone')?.value.trim();
-      const role = document.getElementById('modal-cg-reg-role')?.value || 'Family Caregiver';
+      const role = document.getElementById('modal-cg-reg-role')?.value || 'Family Caretaker';
       const pin = document.getElementById('modal-cg-reg-pin')?.value.trim();
 
       const errEl = document.getElementById('modal-cg-reg-error-msg');
@@ -3745,9 +3576,9 @@
         }
         return;
       }
-      if (!pin || pin.length < 4) {
+      if (!pin || pin.length < 4 || pin.length > 6 || !/^\d+$/.test(pin)) {
         if (errEl) {
-          errEl.innerText = 'Please create a 4 to 6 digit security PIN.';
+          errEl.innerText = 'Please create a 4 to 6 digit numeric security PIN.';
           errEl.classList.remove('hidden');
         }
         return;
@@ -3760,15 +3591,11 @@
           API.setToken(res.token);
           state.isAuthenticated = true;
           state.currentUser = res.user;
+          state.activePatientId = null;
 
           await refreshBackendData();
-          if (res.linkedPatient && res.linkedPatient.id) {
-            state.activePatientId = res.linkedPatient.id;
-          } else if (!state.activePatientId && state.patients.length > 0) {
-            state.activePatientId = state.patients[0].id;
-          }
-
           updateUserBadge();
+          clearAllFormInputs();
           closePortalAccessModal();
           switchView('caregiver');
           return;
@@ -3779,22 +3606,7 @@
           errEl.innerText = err.message || 'Registration failed. Please check inputs.';
           errEl.classList.remove('hidden');
         }
-        return;
       }
-
-      // Offline fallback
-      state.isAuthenticated = true;
-      state.currentUser = {
-        id: 'c_' + Date.now(),
-        name: name,
-        role: 'caregiver',
-        email: email,
-        phone: phone,
-        relation: role
-      };
-      updateUserBadge();
-      closePortalAccessModal();
-      switchView('caregiver');
     }
 
     async function performCaregiverLogin() {
@@ -3806,9 +3618,9 @@
       const errEl = document.getElementById('modal-caregiver-error-msg');
       if (errEl) errEl.classList.add('hidden');
 
-      if (!pin) {
+      if (!email || !pin) {
         if (errEl) {
-          errEl.innerText = 'Please enter your Family Security PIN.';
+          errEl.innerText = 'Please enter your email/phone and Security PIN.';
           errEl.classList.remove('hidden');
         }
         return;
@@ -3820,12 +3632,11 @@
           API.setToken(res.token);
           state.isAuthenticated = true;
           state.currentUser = res.user;
+          state.activePatientId = null;
 
           await refreshBackendData();
-          if (!state.activePatientId && state.patients.length > 0) {
-            state.activePatientId = state.patients[0].id;
-          }
           updateUserBadge();
+          clearAllFormInputs();
           closePortalAccessModal();
           switchView('caregiver');
           return;
@@ -3833,34 +3644,15 @@
       } catch (err) {
         console.warn('Caregiver login failed:', err);
         if (errEl) {
-          errEl.innerText = err.message || 'Invalid Security PIN.';
+          errEl.innerText = err.message || 'Invalid email/phone or Security PIN.';
           errEl.classList.remove('hidden');
         }
-        return;
       }
-
-      const cName = email ? (email.split('@')[0].replace('.', ' ')) : 'Family Caretaker';
-      state.isAuthenticated = true;
-      state.currentUser = {
-        id: 'c1',
-        name: cName,
-        role: 'caregiver',
-        email: email
-      };
-
-      if (!state.activePatientId && state.patients.length > 0) {
-        state.activePatientId = state.patients[0].id;
-      }
-      updateUserBadge();
-      closePortalAccessModal();
-      switchView('caregiver');
     }
 
-    // OTP PATIENT REGISTRATION SYSTEM (CARETAKER ONLY)
+    // PRIVATE ELDER REGISTRATION (CARETAKER ONLY)
     function openAddPatientOtpModal() {
       if (!state.isAuthenticated || state.currentUser?.role !== 'caregiver') {
-        speakText('Access restricted. Only authenticated Caretakers can add new patients.');
-        showToast('🔒 Caretaker Restricted: Log in with Caretaker PIN to add patients', 'warning');
         openCaregiverLoginModal();
         return;
       }
@@ -3874,118 +3666,75 @@
     }
 
     function resetOtpStep() {
-      document.getElementById('otp-step-1').classList.remove('hidden');
-      document.getElementById('otp-step-2').classList.add('hidden');
-      state.pendingOtpCode = null;
-      state.pendingPatientData = null;
+      const errEl = document.getElementById('add-patient-error-msg');
+      if (errEl) errEl.classList.add('hidden');
     }
 
-    async function sendPatientOtp() {
+    async function registerPatientDirect() {
       const name = document.getElementById('new-patient-name').value.trim();
       const phone = document.getElementById('new-patient-phone').value.trim();
-      const age = parseInt(document.getElementById('new-patient-age').value) || 75;
-      const med = document.getElementById('new-patient-med').value.trim() || 'Metformin - 500mg';
+      const passcode = document.getElementById('new-patient-passcode').value.trim();
+      const ageVal = document.getElementById('new-patient-age').value.trim();
+      const med = document.getElementById('new-patient-med').value.trim();
+      const errEl = document.getElementById('add-patient-error-msg');
+      if (errEl) errEl.classList.add('hidden');
 
       if (!name || !phone) {
-        showToast('Please enter the patient full name and phone number.', 'warning');
+        if (errEl) {
+          errEl.innerText = 'Please enter the elder full name and mobile phone number.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+      if (!/^\d{4}$/.test(passcode)) {
+        if (errEl) {
+          errEl.innerText = 'Please set a 4-digit numeric passcode for your elder.';
+          errEl.classList.remove('hidden');
+        }
         return;
       }
 
-      let generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
-      const generatedPasscode = Math.floor(1000 + Math.random() * 9000).toString();
-
       try {
-        const currentCgPhone = (state.currentUser && state.currentUser.phone) ? state.currentUser.phone : phone;
-        const res = await API.registerPatientOtpSend({
+        const res = await API.createPatient({
           name,
           phone,
-          age,
-          caretakerPhone: currentCgPhone,
-          passcode: generatedPasscode,
-          primaryMed: med
+          passcode,
+          age: ageVal ? parseInt(ageVal, 10) : null,
+          caretakerPhone: state.currentUser?.phone || ''
         });
-        if (res && res.simulatedOtp) {
-          generatedOtp = res.simulatedOtp;
+        if (!res || !res.patient) {
+          throw new Error('Could not create elder profile.');
         }
+
+        const newId = res.patient.id;
+        if (med) {
+          const medName = med.split('-')[0].trim();
+          const medDosage = med.split('-')[1]?.trim() || '1 Tablet';
+          if (medName) {
+            await API.addMedication(newId, {
+              name: medName,
+              dosage: medDosage,
+              time: '08:00 AM',
+              instructions: 'Take as prescribed.'
+            }).catch(() => { });
+          }
+        }
+
+        state.activePatientId = newId;
+        await refreshBackendData();
+        populatePatientDropdown();
+        updateCaretakerElderLabels();
+        renderCaregiverMedications();
+        renderCaregiverLogs();
+        updateAdherenceMetrics();
+        clearAllFormInputs();
+        closeAddPatientOtpModal();
       } catch (err) {
-        console.warn('Using client registration OTP fallback');
-      }
-
-      state.pendingOtpCode = generatedOtp;
-      state.pendingPatientData = { name, phone, age, med, passcode: generatedPasscode };
-
-      document.getElementById('generated-otp-display').innerText = generatedOtp;
-      document.getElementById('otp-sent-phone-display').innerText = `Phone: ${phone} | Passcode: ${generatedPasscode}`;
-      document.getElementById('otp-input-code').value = generatedOtp;
-
-      document.getElementById('otp-step-1').classList.add('hidden');
-      document.getElementById('otp-step-2').classList.remove('hidden');
-
-      speakText(`OTP code ${generatedOtp} generated for Caretaker phone.`);
-      showToast(`📲 Caretaker SMS Alert: OTP is ${generatedOtp}, Passcode is ${generatedPasscode}`, 'success');
-    }
-
-    async function verifyAndRegisterPatientOtp() {
-      const enteredCode = document.getElementById('otp-input-code').value.trim();
-
-      let registeredPatient = null;
-      try {
-        const res = await API.registerPatientOtpVerify({ code: enteredCode });
-        if (res && res.patient) {
-          registeredPatient = res.patient;
-        }
-      } catch (err) {
-        if (enteredCode !== state.pendingOtpCode) {
-          showToast(err.message || 'Incorrect OTP code!', 'error');
-          return;
+        if (errEl) {
+          errEl.innerText = err.message || 'Failed to register elder profile.';
+          errEl.classList.remove('hidden');
         }
       }
-
-      const pData = state.pendingPatientData || {};
-      const newId = registeredPatient ? registeredPatient.id : 'p_' + Date.now();
-      const newPasscode = registeredPatient ? registeredPatient.passcode : (pData.passcode || '');
-
-      const newPatientObj = {
-        id: newId,
-        name: registeredPatient ? registeredPatient.name : pData.name,
-        phone: registeredPatient ? registeredPatient.phone : pData.phone,
-        age: registeredPatient ? registeredPatient.age : pData.age,
-        passcode: newPasscode,
-        caretakerPhone: registeredPatient ? (registeredPatient.caretaker_phone || registeredPatient.phone) : ((state.currentUser && state.currentUser.phone) ? state.currentUser.phone : (pData.phone || '')),
-        primaryMed: pData.med
-      };
-
-      const existingIdx = state.patients.findIndex(p => p.id === newId);
-      if (existingIdx === -1) {
-        state.patients.push(newPatientObj);
-      } else {
-        state.patients[existingIdx] = newPatientObj;
-      }
-
-      if (pData.med) {
-        const medName = pData.med.split('-')[0].trim() || 'Prescribed Med';
-        const medDosage = pData.med.split('-')[1]?.trim() || '1 Tablet';
-        await API.addMedication(newId, {
-          name: medName,
-          dosage: medDosage,
-          time: '09:00 AM',
-          instructions: 'Take daily with water as prescribed by caretaker.'
-        }).catch(() => { });
-      }
-
-      state.activePatientId = newId;
-
-      await refreshBackendData();
-      populatePatientDropdown();
-      renderPatientLoginProfiles();
-      renderSchedule();
-      renderCaregiverLogs();
-      updateAdherenceMetrics();
-
-      closeAddPatientOtpModal();
-
-      speakText(`Patient ${newPatientObj.name} registered. Credentials sent to Caretaker.`);
-      showToast(`🎉 Patient ${newPatientObj.name} registered! Passcode is ${newPasscode}`, 'success');
     }
 
     // Trigger Alarm Modal
@@ -4045,60 +3794,11 @@
           startAutomaticMedicineDetection();
         }, 500);
       } catch (err) {
-        showToast('Using Camera Test Simulator — Auto Detection Active', 'info');
-
-        videoEl.classList.remove('hidden');
-        placeholder.classList.add('hidden');
-        overlayBox.classList.remove('hidden');
-        snapBtn.disabled = false;
-
-        const fallbackCanvas = document.createElement('canvas');
-        fallbackCanvas.width = 640;
-        fallbackCanvas.height = 360;
-        const ctx = fallbackCanvas.getContext('2d');
-
-        let frameCount = 0;
-        const drawFallbackFrame = () => {
-          if (!state.activeMediaStream) return;
-          frameCount++;
-          ctx.fillStyle = '#0f172a';
-          ctx.fillRect(0, 0, 640, 360);
-
-          // Simulated medicine blister pack
-          ctx.fillStyle = '#1e293b';
-          if (ctx.roundRect) {
-            ctx.beginPath();
-            ctx.roundRect(220, 100, 200, 160, 16);
-            ctx.fill();
-          } else {
-            ctx.fillRect(220, 100, 200, 160);
-          }
-
-          // Blister pills
-          ctx.fillStyle = '#38bdf8';
-          ctx.beginPath();
-          ctx.arc(260, 140, 18, 0, Math.PI * 2);
-          ctx.arc(320, 140, 18, 0, Math.PI * 2);
-          ctx.arc(380, 140, 18, 0, Math.PI * 2);
-          ctx.arc(260, 200, 18, 0, Math.PI * 2);
-          ctx.arc(320, 200, 18, 0, Math.PI * 2);
-          ctx.arc(380, 200, 18, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 15px sans-serif';
-          ctx.fillText('Simulated Medicine Pack in Frame', 195, 65);
-
-          requestAnimationFrame(drawFallbackFrame);
-        };
-
-        state.activeMediaStream = fallbackCanvas.captureStream(30);
-        videoEl.srcObject = state.activeMediaStream;
-        drawFallbackFrame();
-
-        setTimeout(() => {
-          startAutomaticMedicineDetection();
-        }, 600);
+        videoEl.classList.add('hidden');
+        overlayBox.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+        snapBtn.disabled = true;
+        console.warn('Camera unavailable:', err.message);
       }
     }
 
@@ -4353,12 +4053,12 @@
       ctx.font = 'bold 13px sans-serif';
       ctx.fillText('✓ AI MEDICINE DETECTED', boxX + 8, boxY - 8);
 
-      // CareSync Verified timestamp banner
+      // SilverEase Verified timestamp banner
       ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
       ctx.fillRect(0, height - 40, width, 40);
       ctx.fillStyle = '#10b981';
       ctx.font = 'bold 15px sans-serif';
-      const timestampText = `CareSync Verified | ${state.currentAlarmMed || 'Medication'} | ${new Date().toLocaleTimeString()}`;
+      const timestampText = `SilverEase Verified | ${state.currentAlarmMed || 'Medication'} | ${new Date().toLocaleTimeString()}`;
       ctx.fillText(timestampText, 20, height - 15);
 
       const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
@@ -4381,140 +4081,52 @@
 
     // Mark Dose Verified
     async function markDoseVerified(medNameFull, method, photoDataUrl = null) {
-      const nameOnly = medNameFull ? medNameFull.split('-')[0].trim() : 'Metformin';
+      const nameOnly = medNameFull ? medNameFull.split('-')[0].trim() : '';
       const currentSchedules = getActiveSchedules();
-      const targetMed = currentSchedules.find(s => s.name.toLowerCase().includes(nameOnly.toLowerCase())) || currentSchedules[0];
+      const targetMed = currentSchedules.find(s => nameOnly && s.name.toLowerCase().includes(nameOnly.toLowerCase())) || currentSchedules[0];
 
-      if (targetMed && targetMed.id) {
-        try {
-          const res = await API.verifyMedication(targetMed.id, {
-            method,
-            photo: photoDataUrl || undefined,
-            sizeLabel: '42.0 KB'
-          });
-          if (res && res.medication) {
-            await refreshBackendData();
-            renderSchedule();
-            updateAdherenceMetrics();
-            renderCaregiverLogs();
-            renderPhotoGallery();
+      if (!targetMed || !targetMed.id) return;
 
-            speakText(`Thank you! Your ${nameOnly} intake has been verified.`);
-            showToast(`Success: ${nameOnly} Confirmed!`, 'success');
-
-            setTimeout(() => {
-              closeAlarmModal();
-            }, 800);
-            return;
-          }
-        } catch (err) {
-          console.warn('Backend verify fallback mode');
-        }
-      }
-
-      if (targetMed) {
-        targetMed.status = 'verified';
-        targetMed.method = method;
-        targetMed.verifiedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      }
-
-      const logEntry = {
-        id: 'l_' + Date.now(),
-        patientId: state.activePatientId,
-        time: 'Today, ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        med: medNameFull || 'Metformin - 500mg',
-        status: 'Verified',
-        method: method,
-        photo: photoDataUrl
-      };
-      state.logs.unshift(logEntry);
-
-      if (photoDataUrl) {
-        state.photoProofs.unshift({
-          id: 'p_' + Date.now(),
-          patientId: state.activePatientId,
-          med: medNameFull || 'Metformin 500mg',
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          size: '42.0 KB',
-          url: photoDataUrl
+      try {
+        const res = await API.verifyMedication(targetMed.id, {
+          method,
+          photo: photoDataUrl || undefined,
+          sizeLabel: photoDataUrl ? `${Math.max(1, Math.round(photoDataUrl.length / 1024))} KB` : ''
         });
+        if (res && res.medication) {
+          await refreshBackendData();
+          renderSchedule();
+          renderCaregiverMedications();
+          updateAdherenceMetrics();
+          renderCaregiverLogs();
+          renderPhotoGallery();
+
+          setTimeout(() => {
+            closeAlarmModal();
+          }, 800);
+        }
+      } catch (err) {
+        alert(err.message || 'Could not verify dose. Please ensure you are signed in.');
       }
+    }
 
-      renderSchedule();
-      updateAdherenceMetrics();
-
-      speakText(`Thank you! Your ${nameOnly} intake has been verified.`);
-      showToast(`Success: ${nameOnly} Confirmed!`, 'success');
-
-      setTimeout(() => {
-        closeAlarmModal();
-      }, 800);
+    async function confirmDose(medId) {
+      try {
+        const res = await API.verifyMedication(medId, { method: 'Caretaker Confirmation' });
+        if (res && res.medication) {
+          await refreshBackendData();
+          renderSchedule();
+          renderCaregiverMedications();
+          updateAdherenceMetrics();
+          renderCaregiverLogs();
+        }
+      } catch (err) {
+        alert(err.message || 'Could not confirm dose.');
+      }
     }
 
     function manualVerifyDose() {
       markDoseVerified(state.currentAlarmMed, 'Manual Button Tap');
-    }
-
-    // Prescription OCR Simulation
-    async function handleRxFileUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const overlay = document.getElementById('ocr-scanner-overlay');
-      const progressBar = document.getElementById('ocr-progress-bar');
-      const resultsBox = document.getElementById('ocr-results-box');
-      const statusText = document.getElementById('ocr-status-text');
-
-      overlay.classList.remove('hidden');
-      progressBar.style.width = '0%';
-
-      let extractedMeds = [
-        { name: "Lispro Insulin", dosage: "10 Units", time: "07:30 PM", period: "Before Dinner" },
-        { name: "Pantoprazole", dosage: "40mg", time: "07:00 AM", period: "Morning" }
-      ];
-
-      try {
-        const ocrRes = await API.ocrScan(file);
-        if (ocrRes && ocrRes.extractedMedications) {
-          extractedMeds = ocrRes.extractedMedications;
-        }
-      } catch (err) {
-        console.warn('OCR simulated fallback');
-      }
-
-      let progress = 0;
-      const interval = setInterval(() => {
-        progress += 25;
-        progressBar.style.width = progress + '%';
-
-        if (progress === 50) statusText.innerText = 'Extracting medicine names...';
-
-        if (progress >= 100) {
-          clearInterval(interval);
-          setTimeout(() => {
-            overlay.classList.add('hidden');
-
-            const medList = document.getElementById('ocr-med-list');
-            medList.innerHTML = extractedMeds.map(m => `
-              <li>${m.name} - ${m.dosage} (${m.time} - ${m.period})</li>
-            `).join('');
-            resultsBox.classList.remove('hidden');
-            showToast('Prescription Scan Complete!', 'success');
-          }, 300);
-        }
-      }, 300);
-    }
-
-    function applyOcrPrescriptions() {
-      const currentSchedules = getActiveSchedules();
-      currentSchedules.push(
-        { id: 'm_' + Date.now(), name: 'Pantoprazole', dosage: '40mg', time: '07:00 AM', status: 'pending', instructions: 'Take on empty stomach before breakfast.', icon: 'pill' },
-        { id: 'm_' + (Date.now() + 1), name: 'Lispro Insulin', dosage: '10 Units', time: '07:30 PM', status: 'pending', instructions: 'Subcutaneous injection before dinner.', icon: 'syringe' }
-      );
-      renderSchedule();
-      updateAdherenceMetrics();
-      document.getElementById('ocr-results-box').classList.add('hidden');
-      showToast('Medicines Added to Today\'s List!', 'success');
     }
 
     // Add Medicine Modal Controls & Presets
@@ -4536,13 +4148,17 @@
       if (input) input.value = timeStr;
     }
 
-    // 1-Click Preset Adder for Sugar & High Blood Pressure Medications
+    // Add Medicine to Active Private Schedule
     async function addMedicationPreset(name, dosage, time, category, instructions, icon = 'pill', period = '') {
-      const currentSchedules = getActiveSchedules();
+      if (!state.activePatientId) {
+        alert('Please add or select an elder profile first.');
+        return;
+      }
 
+      const currentSchedules = getActiveSchedules();
       const existing = currentSchedules.find(s => s.name.toLowerCase() === name.toLowerCase() && s.time === time);
       if (existing) {
-        showToast(`${name} is already in the daily schedule for ${time}!`, 'warning');
+        alert(`${name} is already in the daily schedule for ${time}.`);
         return;
       }
 
@@ -4560,53 +4176,14 @@
         if (res && res.medication) {
           await refreshBackendData();
           renderSchedule();
+          renderCaregiverMedications();
           updateAdherenceMetrics();
           renderCaregiverLogs();
           closeAddMedicationModal();
-
-          const typeLabel = category === 'sugar' ? '🩸 Sugar Medicine' : category === 'bp' ? '🩺 Blood Pressure Medicine' : 'Medicine';
-          showToast(`Added ${typeLabel}: ${name} (${time})`, 'success');
-          speakText(`Added ${name} scheduled for ${time}.`);
-          return;
         }
       } catch (err) {
-        console.warn('Adding med offline fallback:', err);
+        alert(err.message || 'Could not save medication.');
       }
-
-      const newMed = {
-        id: 'm_' + Date.now(),
-        name: name,
-        category: category,
-        categoryLabel: category === 'sugar' ? 'Blood Sugar (Diabetes)' : category === 'bp' ? 'Blood Pressure (Hypertension)' : 'Daily Medication',
-        dosage: dosage,
-        time: time,
-        period: period,
-        status: 'pending',
-        instructions: instructions,
-        icon: icon
-      };
-
-      currentSchedules.push(newMed);
-
-      const patient = state.patients.find(p => p.id === state.activePatientId);
-      state.logs.unshift({
-        id: 'log_' + Date.now(),
-        patientId: state.activePatientId,
-        patientName: patient ? patient.name : 'Patient',
-        medName: `${name} (${dosage})`,
-        status: 'Added to Schedule',
-        time: `${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} • Prescribed for ${time}`,
-        type: 'info'
-      });
-
-      renderSchedule();
-      updateAdherenceMetrics();
-      renderCaregiverLogs();
-      closeAddMedicationModal();
-
-      const typeLabel = category === 'sugar' ? '🩸 Sugar Medicine' : category === 'bp' ? '🩺 Blood Pressure Medicine' : 'Medicine';
-      showToast(`Added ${typeLabel}: ${name} (${time})`, 'success');
-      speakText(`Added ${name} scheduled for ${time}.`);
     }
 
     // Handle Custom Medicine Form Submission
@@ -4620,13 +4197,13 @@
       const instrInput = document.getElementById('custom-med-instructions');
 
       const name = nameInput ? nameInput.value.trim() : '';
-      const dosage = dosageInput ? dosageInput.value.trim() : '1 Tablet';
+      const dosage = dosageInput ? dosageInput.value.trim() : '';
       const category = categoryInput ? categoryInput.value : 'general';
-      const time = timeInput ? timeInput.value.trim() : '08:00 AM';
-      const instructions = instrInput ? instrInput.value.trim() : 'Take with water as directed.';
+      const time = timeInput ? timeInput.value.trim() : '';
+      const instructions = instrInput ? instrInput.value.trim() : '';
 
-      if (!name) {
-        showToast('Please enter a medication name.', 'warning');
+      if (!name || !dosage || !time) {
+        alert('Please enter medication name, dosage, and scheduled time.');
         return;
       }
 
@@ -4634,6 +4211,8 @@
 
       if (nameInput) nameInput.value = '';
       if (dosageInput) dosageInput.value = '';
+      if (timeInput) timeInput.value = '';
+      if (instrInput) instrInput.value = '';
     }
 
     // Delete Medication
@@ -4642,22 +4221,10 @@
         await API.deleteMedication(medId);
         await refreshBackendData();
         renderSchedule();
+        renderCaregiverMedications();
         updateAdherenceMetrics();
-        showToast('Removed medication from schedule', 'info');
-        return;
       } catch (err) {
-        console.warn('Offline delete fallback');
-      }
-
-      const currentSchedules = state.schedulesByPatient[state.activePatientId];
-      if (!currentSchedules) return;
-
-      const idx = currentSchedules.findIndex(s => s.id === medId);
-      if (idx !== -1) {
-        const removed = currentSchedules.splice(idx, 1)[0];
-        renderSchedule();
-        updateAdherenceMetrics();
-        showToast(`Removed ${removed.name} from schedule`, 'info');
+        alert(err.message || 'Could not remove medication.');
       }
     }
 
@@ -4688,12 +4255,12 @@
               <i data-lucide="check-circle" class="w-4 h-4"></i>
             </div>
             <div>
-              <p class="font-extrabold text-slate-900 text-sm">${log.med}</p>
-              <p class="text-[11px] sm:text-xs text-slate-600 font-medium">${log.time} • <strong class="text-slate-900">${log.method}</strong></p>
+              <p class="font-extrabold text-slate-900 text-sm">${escapeHtml(log.med || '')}</p>
+              <p class="text-[11px] sm:text-xs text-slate-600 font-medium">${escapeHtml(log.time || '')} • <strong class="text-slate-900">${escapeHtml(log.method || log.status || 'Logged')}</strong></p>
             </div>
           </div>
           <div class="text-right shrink-0">
-            <span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full">Confirmed</span>
+            <span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full">${escapeHtml(log.status || 'Confirmed')}</span>
           </div>
         </div>
       `).join('');
@@ -4750,9 +4317,8 @@
       const img = document.getElementById('inspector-img');
       const a = document.createElement('a');
       a.href = img.src;
-      a.download = `CareSync_Proof_${Date.now()}.jpg`;
+      a.download = `SilverEase_Proof_${Date.now()}.jpg`;
       a.click();
-      showToast('Photo downloaded!', 'success');
     }
 
     function viewProofForMed(medName) {
@@ -4832,239 +4398,14 @@
 
     async function triggerEmergencySOS() {
       playAlarmAudioTone();
-      speakText('Emergency SOS Alert Sent! Your caregiver has been notified immediately.');
-      showToast('🆘 EMERGENCY SOS ALERT SENT TO CARETAKER!', 'error');
-
       try {
         await API.triggerSos({
           patientId: state.activePatientId,
           note: 'Senior one-touch emergency button pressed'
         });
       } catch (err) {
-        console.warn('SOS logged locally');
+        alert(err.message || 'Could not send SOS alert.');
       }
-    }
-
-    // Word Document (.doc) Presentation Format Exporter
-    function downloadPresentationDoc() {
-      const docContent = `
-        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-        <head>
-          <meta charset='utf-8'>
-          <title>SilverEase Project Presentation & Report</title>
-          <style>
-            body {
-              font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
-              font-size: 11pt;
-              line-height: 1.5;
-              color: #1e293b;
-              margin: 36pt 48pt;
-            }
-            h1 {
-              color: #1e40af;
-              font-size: 24pt;
-              font-weight: bold;
-              border-bottom: 2pt solid #2563eb;
-              padding-bottom: 6pt;
-              margin-bottom: 12pt;
-            }
-            h2 {
-              color: #0f766e;
-              font-size: 16pt;
-              font-weight: bold;
-              margin-top: 20pt;
-              margin-bottom: 6pt;
-              border-bottom: 1pt solid #cbd5e1;
-              padding-bottom: 4pt;
-            }
-            h3 {
-              color: #334155;
-              font-size: 13pt;
-              font-weight: bold;
-              margin-top: 14pt;
-              margin-bottom: 4pt;
-            }
-            p, li {
-              font-size: 11pt;
-              line-height: 1.5;
-            }
-            ul {
-              margin-top: 4pt;
-              margin-bottom: 10pt;
-            }
-            table {
-              width: 100%;
-              border-collapse: collapse;
-              margin: 12pt 0;
-            }
-            th, td {
-              border: 1pt solid #94a3b8;
-              padding: 8pt;
-              text-align: left;
-              font-size: 10pt;
-            }
-            th {
-              background-color: #f1f5f9;
-              color: #0f172a;
-              font-weight: bold;
-            }
-            .badge {
-              background-color: #e0f2fe;
-              color: #0369a1;
-              padding: 2pt 6pt;
-              border-radius: 4pt;
-              font-weight: bold;
-              font-size: 9pt;
-            }
-            .slide-box {
-              background-color: #f8fafc;
-              border: 1pt solid #e2e8f0;
-              padding: 12pt;
-              margin: 10pt 0;
-              border-left: 4pt solid #3b82f6;
-            }
-            .footer-note {
-              margin-top: 30pt;
-              font-size: 9pt;
-              color: #64748b;
-              text-align: center;
-              border-top: 1pt solid #e2e8f0;
-              padding-top: 8pt;
-            }
-          </style>
-        </head>
-        <body>
-          <h1>SilverEase: Senior Medication Guardian & Care Companion</h1>
-          <p><strong>Official Presentation Structure & Technical Specification Report</strong></p>
-          <p><em>Domain: HealthTech • Geriatric Accessibility • Remote Clinical Telemetry</em></p>
-          <hr/>
-
-          <h2>Executive Project Summary</h2>
-          <p><strong>SilverEase</strong> is an accessible, dual-portal web platform engineered specifically for senior ergonomics and caregiver clinical oversight. It addresses the critical public health crisis of medication non-adherence among older adults with chronic conditions through voice-assisted dosage reminders, passwordless caretaker-linked OTP authentication, and camera-based intake verification.</p>
-
-          <h2>Slide-by-Slide Presentation Format</h2>
-
-          <div class="slide-box">
-            <h3>Slide 1: Title Slide</h3>
-            <ul>
-              <li><strong>Project Title:</strong> SilverEase — Senior Medication Guardian</li>
-              <li><strong>Subtitle:</strong> Smart Medication Adherence & Remote Care Telemetry for Older Adults</li>
-              <li><strong>Presenter / Team:</strong> Project Development Team</li>
-              <li><strong>Target Users:</strong> Independent seniors, family caregivers, assisted living staff, and clinical nurses.</li>
-            </ul>
-          </div>
-
-          <div class="slide-box">
-            <h3>Slide 2: Problem Statement & Clinical Need</h3>
-            <ul>
-              <li><strong>The Adherence Crisis:</strong> Over 50% of seniors with chronic conditions unintentionally miss or duplicate daily doses.</li>
-              <li><strong>Cognitive & Physical Barriers:</strong> Memory decline, vision impairment, fine motor difficulties, and complex multi-drug schedules.</li>
-              <li><strong>Caregiver Anxiety:</strong> Family members and nurses lack real-time visibility into whether a senior actually took their medication on time.</li>
-            </ul>
-          </div>
-
-          <div class="slide-box">
-            <h3>Slide 3: Proposed Solution</h3>
-            <ul>
-              <li><strong>Dual-Portal Ergonomics:</strong> Dedicated Senior Patient Portal (voice/large print) alongside a Clinical Caretaker Portal.</li>
-              <li><strong>Verifiable Ingestion:</strong> Visual + Audio alarms, Web Speech recognition ("I took it"), and WebRTC camera photo proofs.</li>
-              <li><strong>Senior Safety Auth:</strong> Authentication codes are delivered directly to the Caretaker's phone to protect vulnerable seniors.</li>
-            </ul>
-          </div>
-
-          <div class="slide-box">
-            <h3>Slide 4: Feature Comparison Matrix</h3>
-            <table>
-              <tr>
-                <th>Senior Patient Experience</th>
-                <th>Caretaker Clinical Portal</th>
-                <th>Accessibility & Safety</th>
-              </tr>
-              <tr>
-                <td>• Color-coded dosage cards<br>• Large-print schedule list<br>• Voice confirmation ("I took it")<br>• Camera photo snapshot proof<br>• 1-Click Caretaker OTP / PIN</td>
-                <td>• Real-time adherence telemetry<br>• Photo intake verification gallery<br>• Missed-dose emergency logs<br>• Patient onboarding with OTP/PIN<br>• Prescription OCR scanning</td>
-                <td>• Dynamic font scaling (1.0x - 1.4x)<br>• High-contrast optical mode<br>• Web Speech synthesis voice prompts<br>• 24/7 one-touch emergency hotline</td>
-              </tr>
-            </table>
-          </div>
-
-          <div class="slide-box">
-            <h3>Slide 5: End-to-End User Workflow</h3>
-            <p><strong>1. Onboarding:</strong> Caregiver registers senior and receives a 4-digit passcode & caretaker mobile OTP.<br>
-            <strong>2. Reminder:</strong> At scheduled dose time, SilverEase triggers loud audio chime and spoken voice instruction.<br>
-            <strong>3. Ingestion & Proof:</strong> Senior confirms verbally or captures an ingestion snapshot via tablet/phone camera.<br>
-            <strong>4. Telemetry:</strong> Caregiver dashboard updates immediately with timestamped verification status.</p>
-          </div>
-
-          <div class="slide-box">
-            <h3>Slide 6: Security & Role-Based Access Control (RBAC)</h3>
-            <ul>
-              <li><strong>Caretaker-Linked OTP:</strong> 6-digit verification code sent to verified caregiver phone prevents senior confusion.</li>
-              <li><strong>4-Digit Caregiver Passcode:</strong> Simplified mnemonic PIN issued during onboarding.</li>
-              <li><strong>Protected Clinical Area:</strong> Nurse portal secured with clinical security PIN.</li>
-            </ul>
-          </div>
-
-          <div class="slide-box">
-            <h3>Slide 7: Technical Stack & Browser APIs</h3>
-            <ul>
-              <li><strong>Frontend & Layout:</strong> Modern HTML5, Tailwind CSS v4, Plus Jakarta Sans & Outfit display typography.</li>
-              <li><strong>Audio & Accessibility:</strong> HTML5 Web Speech Synthesis API (spoken readouts) & Web Speech Recognition.</li>
-              <li><strong>Media & Vision:</strong> WebRTC MediaDevices API (getUserMedia) with HTML5 Canvas snapshot rendering.</li>
-              <li><strong>Design Standard:</strong> Zero-Slop medical UI, WCAG AA compliant contrast and 44px+ touch targets.</li>
-            </ul>
-          </div>
-
-          <div class="slide-box">
-            <h3>Slide 8: Live Demonstration Guide</h3>
-            <ul>
-              <li><strong>Step 1:</strong> Enter your mobile phone number, receive your instant 6-digit OTP verification code, and sign in.</li>
-              <li><strong>Step 2:</strong> Trigger medication schedule alarms and demonstrate spoken audio announcement.</li>
-              <li><strong>Step 3:</strong> Open camera verification mode and capture a timestamped proof.</li>
-              <li><strong>Step 4:</strong> Sign in to Family Caretaker or Nurse Portal with your PIN and inspect the live photo proof gallery.</li>
-            </ul>
-          </div>
-
-          <div class="slide-box">
-            <h3>Slide 9: Impact & Measurable Benefits</h3>
-            <ul>
-              <li><strong>Senior Autonomy:</strong> Preserves independence without complicated logins or tiny UI elements.</li>
-              <li><strong>Clinical Peace of Mind:</strong> Replaces guessing with visual photographic confirmation.</li>
-              <li><strong>Reduced Healthcare Costs:</strong> Prevents avoidable emergency room visits caused by medication toxicity or missed treatments.</li>
-            </ul>
-          </div>
-
-          <div class="slide-box">
-            <h3>Slide 10: Future Innovations & Roadmap</h3>
-            <ul>
-              <li><strong>AI Pill Vision:</strong> Automated pill identification and safety verification via Gemini multimodal vision.</li>
-              <li><strong>Smart Dispenser Integration:</strong> IoT hardware integration with Bluetooth-connected pill organizers.</li>
-              <li><strong>Multilingual Voice Engine:</strong> Spoken reminders in Spanish, French, Mandarin, and Hindi.</li>
-            </ul>
-          </div>
-
-          <div class="footer-note">
-            <p>SilverEase — Senior Medication Guardian • Generated for Academic, Clinical & Technical Presentation</p>
-          </div>
-        </body>
-        </html>
-      `;
-
-      const blob = new Blob(['\ufeff', docContent], {
-        type: 'application/msword;charset=utf-8'
-      });
-
-      const url = URL.createObjectURL(blob);
-      const downloadLink = document.createElement('a');
-      downloadLink.href = url;
-      downloadLink.download = 'SilverEase_Project_Presentation_Format.doc';
-      document.body.appendChild(downloadLink);
-      downloadLink.click();
-      document.body.removeChild(downloadLink);
-      URL.revokeObjectURL(url);
-
-      showToast('📥 Presentation Format (.doc) downloaded successfully!', 'success');
-      speakText('Presentation format downloaded in Microsoft Word format.');
     }
 
     // Toast Notification System (Action Popups Suppressed)

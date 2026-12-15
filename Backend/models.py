@@ -26,10 +26,16 @@ class Patient(db.Model):
     __tablename__ = "patients"
 
     id = db.Column(db.String(40), primary_key=True, default=lambda: gen_id("p"))
+    caregiver_id = db.Column(
+        db.String(40),
+        db.ForeignKey("family_members.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
     name = db.Column(db.String(120), nullable=False)
     phone = db.Column(db.String(40), unique=True, nullable=False)
     age = db.Column(db.Integer, nullable=True)
-    passcode = db.Column(db.String(10), nullable=False)  # 4-digit caretaker passcode
+    passcode = db.Column(db.String(255), nullable=False)  # hashed 4-digit caretaker passcode
     caretaker_phone = db.Column(db.String(40), nullable=False)
     created_at = db.Column(db.DateTime, default=utc_now)
 
@@ -52,28 +58,33 @@ class Patient(db.Model):
     def to_dict(self):
         return {
             "id": self.id,
+            "caregiverId": self.caregiver_id,
             "name": self.name,
             "phone": self.phone,
             "age": self.age,
             "caretakerPhone": self.caretaker_phone,
-            # passcode intentionally omitted from default serialization
+            # passcode intentionally omitted from serialization
         }
 
     def to_dict_admin(self):
-        d = self.to_dict()
-        d["passcode"] = self.passcode
-        return d
+        return self.to_dict()
 
 
 class FamilyMember(db.Model):
     __tablename__ = "family_members"
 
     id = db.Column(db.String(40), primary_key=True, default=lambda: gen_id("f"))
+    owner_caregiver_id = db.Column(
+        db.String(40),
+        db.ForeignKey("family_members.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
     name = db.Column(db.String(120), nullable=False)
     role = db.Column(db.String(120), nullable=False)
     phone = db.Column(db.String(40), nullable=False)
     email = db.Column(db.String(120), nullable=True, unique=True)
-    pin = db.Column(db.String(64), nullable=True)  # 4-6 digit caretaker security PIN
+    pin = db.Column(db.String(255), nullable=True)  # hashed 4-6 digit caretaker security PIN
     duty = db.Column(db.String(255), nullable=True)
     alerts = db.Column(db.Boolean, default=True)
     is_primary = db.Column(db.Boolean, default=False)
@@ -82,10 +93,22 @@ class FamilyMember(db.Model):
     def to_dict(self):
         return {
             "id": self.id,
+            "ownerCaregiverId": self.owner_caregiver_id,
             "name": self.name,
             "role": self.role,
             "phone": self.phone,
             "email": self.email,
+            "duty": self.duty,
+            "alerts": self.alerts,
+            "isPrimary": self.is_primary,
+        }
+
+    def to_dict_contact(self):
+        return {
+            "id": self.id,
+            "name": self.name,
+            "role": self.role,
+            "phone": self.phone,
             "duty": self.duty,
             "alerts": self.alerts,
             "isPrimary": self.is_primary,
@@ -163,8 +186,7 @@ class PhotoProof(db.Model):
     patient_id = db.Column(db.String(40), db.ForeignKey("patients.id", ondelete="CASCADE"), nullable=False)
 
     med_name = db.Column(db.String(150), nullable=False)
-    # Base64 data URL (e.g. "data:image/jpeg;base64,...") — fine for a demo/small
-    # deployment. For production, swap this for an object-storage URL instead.
+    # Base64 data URL (e.g. "data:image/jpeg;base64,...") stored per patient.
     image_data = db.Column(db.Text, nullable=False)
     size_label = db.Column(db.String(20), default="")
     timestamp = db.Column(db.DateTime, default=utc_now)
@@ -321,7 +343,7 @@ class VisitorEvent(db.Model):
 
 
 class SiteVisitorLead(db.Model):
-    """Contact requests, demo bookings, caregiver inquiries, and consultations."""
+    """Contact requests, caregiver inquiries, and consultations."""
 
     __tablename__ = "site_visitor_leads"
 
