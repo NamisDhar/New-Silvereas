@@ -890,72 +890,147 @@
     <!-- ---------------------------------------- -->
     <!-- VIEW 1: PATIENT TERMINAL (MY MEDICINES)  -->
     <!-- ---------------------------------------- -->
-    <div id="view-patient" class="space-y-4 sm:space-y-6">
+    <div id="view-patient" class="hidden space-y-6">
 
-      <!-- Top Hero Banner: Next Due Medicine -->
+      <!-- Executive Patient Header Bar -->
       <div
-        class="bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-800 text-white rounded-2xl p-3.5 sm:p-4 shadow-md border border-blue-500/80 relative overflow-hidden">
-        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
-          <div class="space-y-1">
+        class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-slate-900">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span
+              class="bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold px-2.5 py-0.5 rounded-md flex items-center gap-1.5">
+              <i data-lucide="heart-pulse" class="w-3.5 h-3.5 text-blue-600"></i>
+              <span>Patient Portal</span>
+            </span>
+            <span
+              class="text-xs text-slate-500 font-medium bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-200"
+              id="patient-logged-as">
+              Private Senior Session
+            </span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight font-display">
+            Welcome, <span id="current-patient-banner-name" class="text-slate-900">Patient</span>
+          </h2>
+          <p class="text-xs text-slate-500 font-normal">
+            Daily medication schedule, one-tap dose confirmation, and private family support.
+          </p>
+        </div>
+
+        <!-- Action Controls Bar -->
+        <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+          <button onclick="openAddMedicationModal()"
+            class="bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs px-3.5 py-2 rounded-lg shadow-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>+ Add Medicine</span>
+          </button>
+
+          <button onclick="triggerEmergencySOS()"
+            class="bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs px-3.5 py-2 rounded-lg shadow-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
+            title="Send Emergency SOS Alert">
+            <i data-lucide="siren" class="w-3.5 h-3.5 text-white"></i>
+            <span>SOS Emergency</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Patient Metrics Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-xs space-y-1.5 text-slate-900">
+          <div class="flex items-center justify-between text-slate-500">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Adherence Today</span>
+            <i data-lucide="trending-up" class="w-4 h-4 text-emerald-600"></i>
+          </div>
+          <div class="text-2xl font-bold text-emerald-600" id="patient-metric-adherence">0%</div>
+          <p class="text-[11px] text-slate-500 font-medium flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Live schedule status
+          </p>
+        </div>
+
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-xs space-y-1.5 text-slate-900">
+          <div class="flex items-center justify-between text-slate-500">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Doses Taken</span>
+            <i data-lucide="check-check" class="w-4 h-4 text-blue-600"></i>
+          </div>
+          <div class="text-2xl font-bold text-slate-900" id="patient-metric-verified">0 / 0</div>
+          <p class="text-[11px] text-slate-500 font-medium">Confirmed today</p>
+        </div>
+
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-xs space-y-1.5 text-slate-900">
+          <div class="flex items-center justify-between text-slate-500">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Next Due Time</span>
+            <i data-lucide="clock" class="w-4 h-4 text-amber-600"></i>
+          </div>
+          <div class="text-xl sm:text-2xl font-bold text-slate-900 truncate" id="patient-metric-next-time">--</div>
+          <p class="text-[11px] text-slate-500 font-medium">Upcoming reminder</p>
+        </div>
+
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-xs space-y-1.5 text-slate-900">
+          <div class="flex items-center justify-between text-slate-500">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Care Circle</span>
+            <i data-lucide="users" class="w-4 h-4 text-slate-500"></i>
+          </div>
+          <div class="text-xl font-bold text-slate-900 flex items-center gap-1.5" id="patient-metric-family-count">
+            0 Connected
+          </div>
+          <p class="text-[11px] text-slate-500 font-medium">Private family contacts</p>
+        </div>
+      </div>
+
+      <!-- Next Scheduled Dose Spotlight Banner (Matches Hero Aesthetic) -->
+      <div
+        class="relative rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 text-white p-5 sm:p-6 shadow-md border border-slate-800 overflow-hidden">
+        <div class="absolute -right-16 -top-16 w-56 h-56 bg-blue-600/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1.5">
             <div
-              class="inline-flex items-center gap-1.5 bg-white/20 text-white text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full border border-white/25 backdrop-blur-sm">
-              <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-              <span>NEXT DUE MEDICINE FOR <span id="current-patient-banner-name"
-                  class="uppercase tracking-wider font-extrabold">SENIOR PATIENT</span></span>
+              class="inline-flex items-center gap-1.5 bg-white/10 text-blue-200 text-xs font-semibold px-3 py-1 rounded-full border border-white/15 backdrop-blur-sm">
+              <i data-lucide="clock" class="w-3.5 h-3.5 text-blue-300"></i>
+              <span>Next Scheduled Dose</span>
             </div>
-            <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight" id="next-dose-title">No Medicines Added
-            </h2>
-            <p class="text-blue-100 text-xs sm:text-sm flex items-center gap-1.5 font-medium" id="next-dose-desc">
-              <i data-lucide="info" class="w-4 h-4 text-blue-200 shrink-0"></i>
+            <h3 class="text-xl sm:text-2xl font-bold text-white font-display tracking-tight" id="next-dose-title">No
+              Medicines Added</h3>
+            <p class="text-slate-300 text-xs sm:text-sm flex items-center gap-1.5 font-normal" id="next-dose-desc">
+              <i data-lucide="info" class="w-4 h-4 text-blue-300 shrink-0"></i>
               <span>No scheduled medicines yet. Add a medicine to begin tracking doses.</span>
             </p>
           </div>
 
-          <!-- Touch Action Buttons -->
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto shrink-0">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
             <button onclick="triggerNextDoseAlarm()"
-              class="bg-white hover:bg-blue-50 text-blue-950 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95 border border-blue-200 flex-1 lg:flex-none">
-              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+              class="bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all border border-blue-400/50 cursor-pointer">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
               <span>Take Medicine Now</span>
-            </button>
-
-            <button onclick="triggerEmergencySOS()"
-              class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-rose-500 shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95 flex-1 lg:flex-none"
-              title="Call Emergency SOS">
-              <i data-lucide="siren" class="w-4 h-4 text-white animate-bounce"></i>
-              <span>SOS Emergency</span>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Grid Layout: Today's Schedule + Private Family Contacts -->
+      <!-- Grid Layout: Today's Schedule + Private Family Circle & Activity -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- Today's Medication Schedule (8 columns on lg) -->
-        <div class="lg:col-span-8 space-y-4 order-1 lg:order-1">
-          <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/90 shadow-sm space-y-5 text-slate-900">
+        <div class="lg:col-span-8 space-y-4">
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4 text-slate-900">
 
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
               <div>
-                <h3 class="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2">
+                <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
                   <i data-lucide="calendar" class="w-5 h-5 text-blue-600"></i>
-                  Today's Medicines
+                  <span>Today's Medication Schedule</span>
                 </h3>
-                <p class="text-xs sm:text-sm text-slate-600 font-medium">Clear daily dosage list with one-tap
-                  confirmation</p>
+                <p class="text-xs text-slate-500 font-medium">Clear daily dosage list with one-tap confirmation and
+                  camera verification</p>
               </div>
 
               <!-- Daily Adherence Progress Pill -->
               <div
                 class="flex items-center space-x-2.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 self-start sm:self-auto">
                 <div class="text-right">
-                  <div class="text-[10px] sm:text-xs text-slate-500 font-bold uppercase tracking-wider">Progress Today
-                  </div>
-                  <div class="text-xs sm:text-sm font-black text-slate-900" id="adherence-counter">0 of 0 Taken</div>
+                  <div class="text-[10px] text-slate-500 font-semibold uppercase tracking-wider">Progress Today</div>
+                  <div class="text-xs font-bold text-slate-900" id="adherence-counter">0 of 0 Taken</div>
                 </div>
                 <div
-                  class="w-9 h-9 rounded-full border-2 border-slate-200 border-t-emerald-500 flex items-center justify-center font-extrabold text-xs text-emerald-700 bg-emerald-50 shrink-0"
+                  class="w-9 h-9 rounded-full border-2 border-slate-200 border-t-emerald-500 flex items-center justify-center font-bold text-xs text-emerald-700 bg-emerald-50 shrink-0"
                   id="adherence-circle">
                   0%
                 </div>
@@ -963,31 +1038,52 @@
             </div>
 
             <!-- Schedule Card List Container -->
-            <div id="dosage-schedule-container" class="space-y-4">
+            <div id="dosage-schedule-container" class="space-y-3">
               <!-- Dynamically rendered via JavaScript -->
             </div>
 
-            <!-- Add Medicine & Sugar / Blood Pressure Presets Button -->
+            <!-- Add Medicine Button -->
             <button onclick="openAddMedicationModal()"
-              class="w-full py-3.5 bg-gradient-to-r from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 border-2 border-dashed border-blue-300 hover:border-blue-500 rounded-2xl text-blue-950 font-black text-sm sm:text-base flex items-center justify-center gap-2.5 transition-all shadow-2xs hover:shadow-sm active:scale-98">
-              <i data-lucide="plus-circle" class="w-5 h-5 text-blue-600"></i>
-              <span>+ Add Medicine or Choose Sugar / Blood Pressure Preset</span>
+              class="w-full py-3 bg-slate-50 hover:bg-slate-100 border border-dashed border-slate-300 hover:border-slate-400 rounded-xl text-slate-800 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer">
+              <i data-lucide="plus-circle" class="w-4 h-4 text-blue-600"></i>
+              <span>+ Add Medicine or Choose Preset</span>
             </button>
           </div>
         </div>
 
-        <!-- Private Family Call Directory for Senior (4 columns on lg) -->
-        <div class="lg:col-span-4 space-y-4 order-2 lg:order-2">
-          <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-sm space-y-3">
-            <h4 class="text-sm font-black text-slate-900 flex items-center gap-2">
-              <i data-lucide="phone-call" class="w-4 h-4 text-emerald-600"></i>
-              Quick Call Family Members
-            </h4>
-            <div id="patient-family-quick-call" class="grid grid-cols-1 gap-2 text-xs">
+        <!-- Right Sidebar: Private Family Contacts & Recent Activity (4 columns on lg) -->
+        <div class="lg:col-span-4 space-y-6">
+          <!-- Private Family Call Directory -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h4 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="phone-call" class="w-4 h-4 text-emerald-600"></i>
+                  <span>Quick Call Family Circle</span>
+                </h4>
+                <p class="text-xs text-slate-500 font-medium">Private emergency & caretaker contacts</p>
+              </div>
+            </div>
+            <div id="patient-family-quick-call" class="grid grid-cols-1 gap-2.5 text-xs">
               <p class="text-slate-500 font-medium">No family contacts added by your caretaker yet.</p>
             </div>
           </div>
 
+          <!-- Recent Intake Activity & Photo Proofs -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h4 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="list-checks" class="w-4 h-4 text-blue-600"></i>
+                  <span>Recent Activity</span>
+                </h4>
+                <p class="text-xs text-slate-500 font-medium">Your latest verified doses & photos</p>
+              </div>
+            </div>
+            <div id="patient-recent-activity" class="space-y-2.5 max-h-[320px] overflow-y-auto pr-1 text-xs">
+              <p class="text-slate-500 font-medium">No activity recorded yet.</p>
+            </div>
+          </div>
         </div>
 
       </div>
@@ -1959,43 +2055,48 @@
   <!-- 4. DOSE REMINDER MODAL (EASY FOR SENIORS)  -->
   <!-- ========================================== -->
   <div id="alarm-modal"
-    class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div
-      class="bg-white rounded-3xl max-w-xl w-full border-4 border-rose-500 shadow-2xl overflow-hidden alarm-active-card transform transition-all text-slate-900 my-auto">
+      class="bg-white rounded-3xl max-w-xl w-full border border-slate-200/90 shadow-2xl overflow-hidden transform transition-all text-slate-900 my-auto">
 
       <!-- Modal Header -->
-      <div class="bg-rose-600 text-white p-4 sm:p-5 flex items-center justify-between border-b border-rose-500">
-        <div class="flex items-center space-x-2.5">
-          <div class="p-2 bg-white/20 rounded-xl shadow-inner">
-            <i data-lucide="bell-ring" class="w-5 h-5 text-white"></i>
+      <div
+        class="bg-gradient-to-r from-slate-950 via-slate-900 to-blue-950 text-white p-4 sm:p-5 flex items-center justify-between border-b border-slate-800">
+        <div class="flex items-center space-x-3">
+          <div
+            class="w-10 h-10 rounded-2xl bg-blue-600/30 border border-blue-400/40 flex items-center justify-center text-blue-300 shrink-0 shadow-inner">
+            <i data-lucide="bell-ring" class="w-5 h-5 text-blue-300"></i>
           </div>
           <div>
-            <span class="text-[11px] font-bold uppercase tracking-widest text-rose-100">Medication Reminder</span>
-            <h3 class="text-lg sm:text-2xl font-black text-white" id="alarm-title">Time to Take Medicine!</h3>
+            <span
+              class="text-[10px] font-bold uppercase tracking-widest bg-blue-500/20 text-blue-200 border border-blue-400/30 px-2 py-0.5 rounded-full">Medication
+              Reminder</span>
+            <h3 class="text-base sm:text-lg font-bold text-white font-display mt-0.5" id="alarm-title">Time to Take
+              Medicine!</h3>
           </div>
         </div>
         <button onclick="closeAlarmModal()"
-          class="text-white/80 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition-colors">
+          class="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-white/10 transition-colors cursor-pointer">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
       <!-- Medicine Details -->
       <div class="p-4 sm:p-5 space-y-4">
-        <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5 sm:p-4 flex items-start space-x-3">
-          <div class="p-2 bg-rose-600 text-white rounded-xl text-center shadow-sm shrink-0">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 sm:p-4 flex items-start space-x-3">
+          <div class="p-2 bg-blue-50 text-blue-600 border border-blue-200 rounded-xl text-center shrink-0">
             <i data-lucide="pill" class="w-5 h-5 mx-auto"></i>
           </div>
           <div class="space-y-0.5">
-            <h4 class="text-lg sm:text-xl font-black text-slate-900" id="alarm-med-name">Medication Reminder</h4>
-            <p class="text-xs sm:text-sm text-slate-700 font-bold" id="alarm-med-instructions">Please take your
+            <h4 class="text-base sm:text-lg font-bold text-slate-900" id="alarm-med-name">Medication Reminder</h4>
+            <p class="text-xs sm:text-sm text-slate-600 font-medium" id="alarm-med-instructions">Please take your
               scheduled medication with water.</p>
           </div>
         </div>
 
         <!-- 1-TAP VERIFICATION BUTTON -->
         <button onclick="manualVerifyDose()"
-          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base py-3 rounded-xl shadow-md flex items-center justify-center gap-2 transition-all transform active:scale-95 border border-emerald-500">
+          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm sm:text-base py-3 rounded-xl shadow-xs flex items-center justify-center gap-2 transition-colors cursor-pointer">
           <i data-lucide="check-circle" class="w-5 h-5"></i>
           <span>I Took My Medicine</span>
         </button>
@@ -2116,25 +2217,26 @@
   <!-- 6. ADD MEDICATION / PRESETS MODAL          -->
   <!-- ========================================== -->
   <div id="add-medication-modal"
-    class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div
-      class="bg-white rounded-3xl max-w-2xl w-full border-2 border-blue-500 shadow-2xl overflow-hidden text-slate-900 my-auto max-h-[90vh] flex flex-col">
+      class="bg-white rounded-3xl max-w-2xl w-full border border-slate-200/90 shadow-2xl overflow-hidden text-slate-900 my-auto max-h-[90vh] flex flex-col">
 
       <!-- Header -->
       <div
-        class="bg-gradient-to-r from-blue-700 to-indigo-800 text-white p-4 sm:p-5 flex items-center justify-between border-b border-blue-600 shrink-0">
-        <div class="flex items-center space-x-2.5">
-          <div class="p-2 bg-white/20 rounded-xl shadow-inner">
-            <i data-lucide="plus-circle" class="w-5 h-5 text-white"></i>
+        class="bg-gradient-to-r from-slate-950 via-slate-900 to-blue-950 text-white p-4 sm:p-5 flex items-center justify-between border-b border-slate-800 shrink-0">
+        <div class="flex items-center space-x-3">
+          <div
+            class="w-10 h-10 rounded-2xl bg-blue-600/30 border border-blue-400/40 flex items-center justify-center text-blue-300 shrink-0 shadow-inner">
+            <i data-lucide="plus-circle" class="w-5 h-5 text-blue-300"></i>
           </div>
           <div>
-            <h3 class="text-lg sm:text-xl font-black text-white">Add Medicine & Default Timing</h3>
-            <p class="text-xs text-blue-100 font-medium">Select a standard Sugar or Blood Pressure preset or enter
-              custom prescription details.</p>
+            <h3 class="text-base sm:text-lg font-bold text-white font-display">Add Medicine & Default Timing</h3>
+            <p class="text-xs text-slate-300 font-normal">Select a standard clinical preset or enter custom
+              prescription details.</p>
           </div>
         </div>
         <button onclick="closeAddMedicationModal()"
-          class="text-white/80 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition-colors">
+          class="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-white/10 transition-colors cursor-pointer">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -2145,71 +2247,64 @@
         <!-- SECTION 1: 1-CLICK CLINICAL PRESETS -->
         <div class="space-y-4">
           <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-            <h4 class="text-sm font-black text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-              <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+            <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-4 h-4 text-blue-600"></i>
               <span>1-Click Clinical Presets (With Default Timings)</span>
             </h4>
-            <span class="text-[11px] font-bold text-slate-500">Tap to instantly add</span>
+            <span class="text-[11px] font-medium text-slate-500">Tap to add</span>
           </div>
 
           <!-- Sugar / Diabetes Presets -->
           <div class="space-y-2">
             <div
-              class="flex items-center gap-1.5 text-xs font-black text-amber-900 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 w-fit">
+              class="flex items-center gap-1.5 text-xs font-semibold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 w-fit">
               <i data-lucide="activity" class="w-3.5 h-3.5 text-amber-600"></i>
-              <span>🩸 Blood Sugar / Diabetes Medications</span>
+              <span>Blood Sugar / Diabetes Medications</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <!-- Preset: Metformin 500mg Morning -->
               <button type="button"
                 onclick="addMedicationPreset('Metformin HCl', '500mg (1 Tablet)', '08:00 AM', 'sugar', 'Take 1 tablet with breakfast and water to stabilize glucose.', 'pill', 'Morning (With Breakfast)')"
-                class="text-left p-3 rounded-xl border-2 border-amber-100 hover:border-amber-400 bg-amber-50/40 hover:bg-amber-50 transition-all group">
-                <div class="flex items-center justify-between">
-                  <span class="text-sm font-black text-slate-900 group-hover:text-amber-800">Metformin HCl
-                    (500mg)</span>
-                  <span class="text-[10px] font-extrabold bg-amber-200/80 text-amber-900 px-1.5 py-0.5 rounded">08:00 AM
-                    🌅</span>
+                class="text-left p-3 rounded-xl border border-slate-200 hover:border-amber-400 bg-slate-50 hover:bg-amber-50/40 transition-all group cursor-pointer">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-slate-900 group-hover:text-amber-800">Metformin HCl (500mg)</span>
+                  <span class="text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-md shrink-0">08:00 AM</span>
                 </div>
-                <p class="text-[11px] text-slate-600 mt-1">Morning with breakfast • Glucose stabilizer</p>
+                <p class="text-[11px] text-slate-500 mt-1">Morning with breakfast &middot; Glucose stabilizer</p>
               </button>
 
               <!-- Preset: Metformin XR 1000mg Evening -->
               <button type="button"
                 onclick="addMedicationPreset('Metformin XR', '1000mg (1 Tablet)', '07:30 PM', 'sugar', 'Take whole with dinner for overnight blood sugar balance.', 'pill', 'Evening (With Dinner)')"
-                class="text-left p-3 rounded-xl border-2 border-amber-100 hover:border-amber-400 bg-amber-50/40 hover:bg-amber-50 transition-all group">
-                <div class="flex items-center justify-between">
-                  <span class="text-sm font-black text-slate-900 group-hover:text-amber-800">Metformin XR
-                    (1000mg)</span>
-                  <span class="text-[10px] font-extrabold bg-amber-200/80 text-amber-900 px-1.5 py-0.5 rounded">07:30 PM
-                    🌙</span>
+                class="text-left p-3 rounded-xl border border-slate-200 hover:border-amber-400 bg-slate-50 hover:bg-amber-50/40 transition-all group cursor-pointer">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-slate-900 group-hover:text-amber-800">Metformin XR (1000mg)</span>
+                  <span class="text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-md shrink-0">07:30 PM</span>
                 </div>
-                <p class="text-[11px] text-slate-600 mt-1">Evening with dinner • Extended release</p>
+                <p class="text-[11px] text-slate-500 mt-1">Evening with dinner &middot; Extended release</p>
               </button>
 
               <!-- Preset: Glimepiride 2mg -->
               <button type="button"
                 onclick="addMedicationPreset('Glimepiride', '2mg (1 Tablet)', '07:30 AM', 'sugar', 'Take 30 mins before morning breakfast to stimulate insulin.', 'pill', 'Morning (Pre-Breakfast)')"
-                class="text-left p-3 rounded-xl border-2 border-amber-100 hover:border-amber-400 bg-amber-50/40 hover:bg-amber-50 transition-all group">
-                <div class="flex items-center justify-between">
-                  <span class="text-sm font-black text-slate-900 group-hover:text-amber-800">Glimepiride (2mg)</span>
-                  <span class="text-[10px] font-extrabold bg-amber-200/80 text-amber-900 px-1.5 py-0.5 rounded">07:30 AM
-                    🌅</span>
+                class="text-left p-3 rounded-xl border border-slate-200 hover:border-amber-400 bg-slate-50 hover:bg-amber-50/40 transition-all group cursor-pointer">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-slate-900 group-hover:text-amber-800">Glimepiride (2mg)</span>
+                  <span class="text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-md shrink-0">07:30 AM</span>
                 </div>
-                <p class="text-[11px] text-slate-600 mt-1">30 min before breakfast • Sulfonylurea</p>
+                <p class="text-[11px] text-slate-500 mt-1">30 min before breakfast &middot; Sulfonylurea</p>
               </button>
 
               <!-- Preset: Januvia (Sitagliptin) 100mg -->
               <button type="button"
                 onclick="addMedicationPreset('Januvia (Sitagliptin)', '100mg (1 Tablet)', '08:00 AM', 'sugar', 'Take once daily in the morning with or without food.', 'pill', 'Morning')"
-                class="text-left p-3 rounded-xl border-2 border-amber-100 hover:border-amber-400 bg-amber-50/40 hover:bg-amber-50 transition-all group">
-                <div class="flex items-center justify-between">
-                  <span class="text-sm font-black text-slate-900 group-hover:text-amber-800">Januvia (Sitagliptin
-                    100mg)</span>
-                  <span class="text-[10px] font-extrabold bg-amber-200/80 text-amber-900 px-1.5 py-0.5 rounded">08:00 AM
-                    🌅</span>
+                class="text-left p-3 rounded-xl border border-slate-200 hover:border-amber-400 bg-slate-50 hover:bg-amber-50/40 transition-all group cursor-pointer">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-slate-900 group-hover:text-amber-800">Januvia (Sitagliptin 100mg)</span>
+                  <span class="text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-md shrink-0">08:00 AM</span>
                 </div>
-                <p class="text-[11px] text-slate-600 mt-1">Daily DPP-4 inhibitor • Post-meal glucose</p>
+                <p class="text-[11px] text-slate-500 mt-1">Daily DPP-4 inhibitor &middot; Post-meal glucose</p>
               </button>
             </div>
           </div>
@@ -2217,74 +2312,65 @@
           <!-- High Blood Pressure Presets -->
           <div class="space-y-2 pt-2">
             <div
-              class="flex items-center gap-1.5 text-xs font-black text-blue-900 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200 w-fit">
+              class="flex items-center gap-1.5 text-xs font-semibold text-blue-800 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200 w-fit">
               <i data-lucide="heart-pulse" class="w-3.5 h-3.5 text-blue-600"></i>
-              <span>🩺 High Blood Pressure (Hypertension) Medications</span>
+              <span>High Blood Pressure (Hypertension) Medications</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <!-- Preset: Amlodipine 5mg Morning -->
               <button type="button"
                 onclick="addMedicationPreset('Amlodipine Besylate', '5mg (1 Tablet)', '08:00 AM', 'bp', 'Take 1 tablet daily in the morning with water for steady BP control.', 'heart-pulse', 'Morning')"
-                class="text-left p-3 rounded-xl border-2 border-blue-100 hover:border-blue-400 bg-blue-50/40 hover:bg-blue-50 transition-all group">
-                <div class="flex items-center justify-between">
-                  <span class="text-sm font-black text-slate-900 group-hover:text-blue-800">Amlodipine Besylate
-                    (5mg)</span>
-                  <span class="text-[10px] font-extrabold bg-blue-200/80 text-blue-900 px-1.5 py-0.5 rounded">08:00 AM
-                    🌅</span>
+                class="text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 bg-slate-50 hover:bg-blue-50/40 transition-all group cursor-pointer">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-slate-900 group-hover:text-blue-800">Amlodipine Besylate (5mg)</span>
+                  <span class="text-[10px] font-semibold bg-blue-50 text-blue-800 border border-blue-200 px-2 py-0.5 rounded-md shrink-0">08:00 AM</span>
                 </div>
-                <p class="text-[11px] text-slate-600 mt-1">Morning dose • Calcium channel blocker</p>
+                <p class="text-[11px] text-slate-500 mt-1">Morning dose &middot; Calcium channel blocker</p>
               </button>
 
               <!-- Preset: Lisinopril 10mg Morning -->
               <button type="button"
                 onclick="addMedicationPreset('Lisinopril', '10mg (1 Tablet)', '08:30 AM', 'bp', 'Take in the morning with water to control systolic blood pressure.', 'heart-pulse', 'Morning (After Food)')"
-                class="text-left p-3 rounded-xl border-2 border-blue-100 hover:border-blue-400 bg-blue-50/40 hover:bg-blue-50 transition-all group">
-                <div class="flex items-center justify-between">
-                  <span class="text-sm font-black text-slate-900 group-hover:text-blue-800">Lisinopril (10mg)</span>
-                  <span class="text-[10px] font-extrabold bg-blue-200/80 text-blue-900 px-1.5 py-0.5 rounded">08:30 AM
-                    🌅</span>
+                class="text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 bg-slate-50 hover:bg-blue-50/40 transition-all group cursor-pointer">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-slate-900 group-hover:text-blue-800">Lisinopril (10mg)</span>
+                  <span class="text-[10px] font-semibold bg-blue-50 text-blue-800 border border-blue-200 px-2 py-0.5 rounded-md shrink-0">08:30 AM</span>
                 </div>
-                <p class="text-[11px] text-slate-600 mt-1">Morning post-breakfast • ACE inhibitor</p>
+                <p class="text-[11px] text-slate-500 mt-1">Morning post-breakfast &middot; ACE inhibitor</p>
               </button>
 
               <!-- Preset: Losartan 50mg -->
               <button type="button"
                 onclick="addMedicationPreset('Losartan Potassium', '50mg (1 Tablet)', '08:30 AM', 'bp', 'Take once daily in morning for vascular and renal protection.', 'heart-pulse', 'Morning')"
-                class="text-left p-3 rounded-xl border-2 border-blue-100 hover:border-blue-400 bg-blue-50/40 hover:bg-blue-50 transition-all group">
-                <div class="flex items-center justify-between">
-                  <span class="text-sm font-black text-slate-900 group-hover:text-blue-800">Losartan Potassium
-                    (50mg)</span>
-                  <span class="text-[10px] font-extrabold bg-blue-200/80 text-blue-900 px-1.5 py-0.5 rounded">08:30 AM
-                    🌅</span>
+                class="text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 bg-slate-50 hover:bg-blue-50/40 transition-all group cursor-pointer">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-slate-900 group-hover:text-blue-800">Losartan Potassium (50mg)</span>
+                  <span class="text-[10px] font-semibold bg-blue-50 text-blue-800 border border-blue-200 px-2 py-0.5 rounded-md shrink-0">08:30 AM</span>
                 </div>
-                <p class="text-[11px] text-slate-600 mt-1">Morning dose • Angiotensin II blocker</p>
+                <p class="text-[11px] text-slate-500 mt-1">Morning dose &middot; Angiotensin II blocker</p>
               </button>
 
               <!-- Preset: Lisinopril 10mg Evening / Night -->
               <button type="button"
                 onclick="addMedicationPreset('Lisinopril (Evening)', '10mg (1 Tablet)', '08:00 PM', 'bp', 'Take in evening with water for overnight blood pressure maintenance.', 'heart-pulse', 'Evening (Night BP)')"
-                class="text-left p-3 rounded-xl border-2 border-blue-100 hover:border-blue-400 bg-blue-50/40 hover:bg-blue-50 transition-all group">
-                <div class="flex items-center justify-between">
-                  <span class="text-sm font-black text-slate-900 group-hover:text-blue-800">Lisinopril (Night Dose
-                    10mg)</span>
-                  <span class="text-[10px] font-extrabold bg-blue-200/80 text-blue-900 px-1.5 py-0.5 rounded">08:00 PM
-                    🌙</span>
+                class="text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 bg-slate-50 hover:bg-blue-50/40 transition-all group cursor-pointer">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-slate-900 group-hover:text-blue-800">Lisinopril (Night Dose 10mg)</span>
+                  <span class="text-[10px] font-semibold bg-blue-50 text-blue-800 border border-blue-200 px-2 py-0.5 rounded-md shrink-0">08:00 PM</span>
                 </div>
-                <p class="text-[11px] text-slate-600 mt-1">Evening post-dinner • Nocturnal BP control</p>
+                <p class="text-[11px] text-slate-500 mt-1">Evening post-dinner &middot; Nocturnal BP control</p>
               </button>
 
               <!-- Preset: Hydrochlorothiazide 12.5mg Morning -->
               <button type="button"
                 onclick="addMedicationPreset('Hydrochlorothiazide (HCTZ)', '12.5mg (1 Tablet)', '09:00 AM', 'bp', 'Take in morning with breakfast to avoid nighttime bathroom visits.', 'pill', 'Morning')"
-                class="text-left p-3 rounded-xl border-2 border-blue-100 hover:border-blue-400 bg-blue-50/40 hover:bg-blue-50 transition-all group">
-                <div class="flex items-center justify-between">
-                  <span class="text-sm font-black text-slate-900 group-hover:text-blue-800">Hydrochlorothiazide
-                    (12.5mg)</span>
-                  <span class="text-[10px] font-extrabold bg-blue-200/80 text-blue-900 px-1.5 py-0.5 rounded">09:00 AM
-                    🌅</span>
+                class="text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 bg-slate-50 hover:bg-blue-50/40 transition-all group cursor-pointer">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-slate-900 group-hover:text-blue-800">Hydrochlorothiazide (12.5mg)</span>
+                  <span class="text-[10px] font-semibold bg-blue-50 text-blue-800 border border-blue-200 px-2 py-0.5 rounded-md shrink-0">09:00 AM</span>
                 </div>
-                <p class="text-[11px] text-slate-600 mt-1">Morning diuretic • Fluid balance</p>
+                <p class="text-[11px] text-slate-500 mt-1">Morning diuretic &middot; Fluid balance</p>
               </button>
             </div>
           </div>
@@ -2292,7 +2378,7 @@
 
         <!-- SECTION 2: CUSTOM MEDICATION FORM -->
         <div class="border-t border-slate-200 pt-5 space-y-4">
-          <h4 class="text-sm font-black text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+          <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
             <i data-lucide="edit-3" class="w-4 h-4 text-blue-600"></i>
             <span>Or Enter Custom Medicine & Schedule</span>
           </h4>
@@ -2300,29 +2386,29 @@
           <form onsubmit="handleCustomAddMedication(event)" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Medicine
+                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Medicine
                   Name:</label>
                 <input type="text" id="custom-med-name" required placeholder="Medicine name"
-                  class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-blue-600" />
+                  class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600" />
               </div>
 
               <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Dosage /
+                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Dosage /
                   Strength:</label>
                 <input type="text" id="custom-med-dosage" required placeholder="Dosage (e.g. 500mg)"
-                  class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-blue-600" />
+                  class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600" />
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Category:</label>
+                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Category:</label>
                 <select id="custom-med-category"
-                  class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-blue-600">
-                  <option value="sugar">🩸 Blood Sugar (Diabetes)</option>
-                  <option value="bp">🩺 Blood Pressure (Hypertension)</option>
-                  <option value="heart">❤️ Heart & Circulation</option>
-                  <option value="general">💊 General Maintenance</option>
+                  class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600">
+                  <option value="sugar">Blood Sugar (Diabetes)</option>
+                  <option value="bp">Blood Pressure (Hypertension)</option>
+                  <option value="heart">Heart & Circulation</option>
+                  <option value="general">General Maintenance</option>
                 </select>
               </div>
 
@@ -2665,6 +2751,7 @@
       updateHomeDashboard();
       renderFamilyCircle();
       renderPatientQuickCallContacts();
+      renderPatientRecentActivity();
       renderContactFamilyCards();
 
       if (state.isAuthenticated && state.currentUser) {
@@ -2762,6 +2849,7 @@
           updateUserBadge();
           renderSchedule();
           renderPatientQuickCallContacts();
+          renderPatientRecentActivity();
           renderContactFamilyCards();
           updateAdherenceMetrics();
           closePortalAccessModal();
@@ -2905,6 +2993,7 @@
       renderPhotoGallery();
       renderFamilyCircle();
       renderPatientQuickCallContacts();
+      renderPatientRecentActivity();
       renderContactFamilyCards();
       updateAdherenceMetrics();
       switchView('home');
@@ -2975,14 +3064,27 @@
       }
 
       const caregiverLoggedAs = document.getElementById('caregiver-logged-as');
-      if (caregiverLoggedAs && state.currentUser) {
-        caregiverLoggedAs.innerText = `Logged in as ${state.currentUser.name}`;
+      if (caregiverLoggedAs) {
+        caregiverLoggedAs.innerText = state.currentUser ? `Logged in as ${state.currentUser.name}` : 'Caretaker Console';
+      }
+
+      const patientLoggedAs = document.getElementById('patient-logged-as');
+      if (patientLoggedAs) {
+        patientLoggedAs.innerText = (state.isAuthenticated && state.currentUser)
+          ? `Logged in as ${state.currentUser.name}`
+          : 'Private Senior Session';
       }
 
       const bannerPatientName = document.getElementById('current-patient-banner-name');
       const currentPatientObj = state.patients.find(p => p.id === state.activePatientId);
-      if (bannerPatientName && currentPatientObj) {
-        bannerPatientName.innerText = currentPatientObj.name;
+      if (bannerPatientName) {
+        if (currentPatientObj) {
+          bannerPatientName.innerText = currentPatientObj.name;
+        } else if (state.isAuthenticated && state.currentUser && state.currentUser.role === 'patient') {
+          bannerPatientName.innerText = state.currentUser.name || 'Patient';
+        } else {
+          bannerPatientName.innerText = 'Patient';
+        }
       }
       if (window.lucide) lucide.createIcons();
     }
@@ -3044,6 +3146,8 @@
       } else if (viewName === 'patient') {
         renderSchedule();
         renderPatientQuickCallContacts();
+        renderPatientRecentActivity();
+        updateAdherenceMetrics();
       } else if (viewName === 'contact') {
         renderContactFamilyCards();
       }
@@ -3219,22 +3323,93 @@
 
       const contacts = (state.familyMembers || []).filter(m => m.phone);
       if (!state.isAuthenticated || contacts.length === 0) {
-        container.innerHTML = '<p class="text-slate-500 font-medium">No family contacts added by your caretaker yet.</p>';
+        container.innerHTML = `
+          <div class="py-6 px-4 text-center bg-slate-50 border border-slate-200 rounded-xl">
+            <div class="w-8 h-8 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-2">
+              <i data-lucide="phone-off" class="w-4 h-4"></i>
+            </div>
+            <p class="text-xs font-semibold text-slate-700">No family contacts yet</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Contacts added by your caretaker will appear here.</p>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
         return;
       }
 
       container.innerHTML = contacts.map((m, idx) => {
         const isPrimary = m.isPrimary || idx === 0;
-        const cls = isPrimary
-          ? 'p-2.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl font-extrabold text-rose-900 flex items-center justify-between transition-colors'
-          : 'p-2.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl font-extrabold text-blue-900 flex items-center justify-between transition-colors';
+        const cardCls = isPrimary
+          ? 'p-3 bg-rose-50/70 hover:bg-rose-50 border border-rose-200 rounded-xl flex items-center justify-between gap-2.5 transition-colors'
+          : 'p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl flex items-center justify-between gap-2.5 transition-colors';
+        const iconCls = isPrimary
+          ? 'w-8 h-8 rounded-lg bg-rose-100 text-rose-700 border border-rose-200 flex items-center justify-center shrink-0'
+          : 'w-8 h-8 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 flex items-center justify-center shrink-0';
+        const badgeCls = isPrimary
+          ? 'text-[10px] font-semibold text-rose-700 bg-rose-100 border border-rose-200 px-1.5 py-0.5 rounded'
+          : 'text-[10px] font-semibold text-slate-600 bg-white border border-slate-200 px-1.5 py-0.5 rounded';
         return `
-          <a href="tel:${escapeHtml(m.phone)}" class="${cls}">
-            <span>${escapeHtml(m.name)} (${escapeHtml(m.role)})</span>
-            <span class="text-[10px] font-bold">${escapeHtml(m.phone)}</span>
+          <a href="tel:${escapeHtml(m.phone)}" class="${cardCls}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="${iconCls}">
+                <i data-lucide="phone" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(m.name)}</p>
+                <p class="text-[11px] font-medium text-slate-500 truncate">${escapeHtml(m.phone)}</p>
+              </div>
+            </div>
+            <span class="${badgeCls} shrink-0">${escapeHtml(m.role || 'Family')}</span>
           </a>
         `;
       }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderPatientRecentActivity() {
+      const container = document.getElementById('patient-recent-activity');
+      if (!container) return;
+
+      const filteredLogs = (state.logs || []).filter(l => !l.patientId || l.patientId === state.activePatientId);
+      const patientPhotos = (state.photoProofs || []).filter(p => !p.patientId || p.patientId === state.activePatientId);
+
+      if (!state.isAuthenticated || filteredLogs.length === 0) {
+        container.innerHTML = `
+          <div class="py-6 px-4 text-center bg-slate-50 border border-slate-200 rounded-xl">
+            <div class="w-8 h-8 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-2">
+              <i data-lucide="history" class="w-4 h-4"></i>
+            </div>
+            <p class="text-xs font-semibold text-slate-700">No activity recorded yet</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Confirmed doses and verification photos appear here.</p>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = filteredLogs.slice(0, 8).map(log => {
+        const medName = String(log.med || '').split('-')[0].trim().toLowerCase();
+        const matchingPhoto = patientPhotos.find(p => p.med && p.med.toLowerCase().includes(medName)) || null;
+        return `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(log.med || '')}</p>
+                <p class="text-[11px] text-slate-500 truncate">${escapeHtml(log.time || '')} &middot; ${escapeHtml(log.method || log.status || 'Confirmed')}</p>
+              </div>
+            </div>
+            ${matchingPhoto
+              ? `<button onclick="openProofInspector('${escapeHtml(matchingPhoto.id)}')" class="text-[10px] font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-2 py-1 rounded-md shrink-0 cursor-pointer">Proof</button>`
+              : `<span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded shrink-0">${escapeHtml(log.status || 'Done')}</span>`
+            }
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
     }
 
     function renderContactFamilyCards() {
@@ -3326,16 +3501,24 @@
       const currentSchedules = getActiveSchedules();
 
       if (currentSchedules.length === 0) {
+        const nextTitleEl = document.getElementById('next-dose-title');
+        const nextDescEl = document.getElementById('next-dose-desc');
+        if (nextTitleEl) nextTitleEl.innerText = 'No Medicines Added';
+        if (nextDescEl) {
+          nextDescEl.innerHTML = '<i data-lucide="info" class="w-4 h-4 text-blue-300 shrink-0"></i><span>No scheduled medicines yet. Add a medicine to begin tracking doses.</span>';
+        }
         container.innerHTML = `
-          <div class="p-8 text-center text-slate-500 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
-            <i data-lucide="calendar-x" class="w-10 h-10 mx-auto text-slate-400"></i>
-            <div>
-              <p class="font-extrabold text-slate-900 text-base">No medicines scheduled for today.</p>
-              <p class="text-xs text-slate-600 mt-1 font-medium">Click below to add a Sugar or Blood Pressure medicine with default timings.</p>
+          <div class="py-8 px-4 text-center text-slate-500 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+            <div class="w-10 h-10 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+              <i data-lucide="calendar-x" class="w-5 h-5"></i>
             </div>
-            <button onclick="openAddMedicationModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs px-4 py-2 rounded-xl shadow-sm inline-flex items-center gap-1.5 transition-all">
-              <i data-lucide="plus-circle" class="w-4 h-4"></i>
-              <span>+ Add Medicine Preset</span>
+            <div>
+              <p class="font-bold text-slate-900 text-sm">No medicines scheduled for today</p>
+              <p class="text-xs text-slate-500 mt-0.5">Add a Sugar, Blood Pressure, or custom medicine to start tracking.</p>
+            </div>
+            <button onclick="openAddMedicationModal()" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs px-4 py-2 rounded-lg shadow-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Add Medicine</span>
             </button>
           </div>
         `;
@@ -3344,89 +3527,107 @@
       }
 
       // Update Banner for next pending dose
-      const nextPending = currentSchedules.find(s => s.status === 'pending');
+      const nextPending = currentSchedules.find(s => s.status === 'pending' || s.status === 'missed');
       const nextTitleEl = document.getElementById('next-dose-title');
       const nextDescEl = document.getElementById('next-dose-desc');
 
       if (nextPending && nextTitleEl && nextDescEl) {
         nextTitleEl.innerText = `${nextPending.name} ${nextPending.dosage}`;
-        nextDescEl.innerHTML = `<i data-lucide="clock" class="w-5 h-5 text-amber-300 shrink-0"></i> Scheduled for <strong class="text-white font-black">${nextPending.time}</strong> • ${nextPending.instructions}`;
+        nextDescEl.innerHTML = `<i data-lucide="clock" class="w-4 h-4 text-amber-300 shrink-0"></i><span>Scheduled for <strong class="text-white font-semibold">${escapeHtml(nextPending.time)}</strong> &middot; ${escapeHtml(nextPending.instructions || 'Take as prescribed.')}</span>`;
       } else if (nextTitleEl && nextDescEl) {
-        nextTitleEl.innerText = "All Daily Doses Completed!";
-        nextDescEl.innerText = "You have taken all scheduled medications for today. Great job staying healthy!";
+        nextTitleEl.innerText = 'All Daily Doses Completed';
+        nextDescEl.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-300 shrink-0"></i><span>You have taken all scheduled medications for today.</span>';
       }
 
       container.innerHTML = currentSchedules.map(item => {
         let statusBadge = '';
         let actionBtn = '';
 
+        const safeNameAttr = String(item.name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const safeDosageAttr = String(item.dosage || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const safeTimeAttr = String(item.time || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const safeIdAttr = String(item.id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
         // Determine category pill
         let categoryPill = '';
-        if (item.category === 'sugar' || (item.name && item.name.toLowerCase().includes('metformin')) || (item.name && item.name.toLowerCase().includes('glimepiride')) || (item.name && item.name.toLowerCase().includes('sugar'))) {
-          categoryPill = `<span class="bg-amber-100 text-amber-900 border border-amber-300 text-[10px] sm:text-[11px] font-black px-2.5 py-0.5 rounded-lg flex items-center gap-1 shadow-2xs"><i data-lucide="activity" class="w-3 h-3 text-amber-700"></i> 🩸 Blood Sugar (Diabetes)</span>`;
-        } else if (item.category === 'bp' || (item.name && item.name.toLowerCase().includes('amlodipine')) || (item.name && item.name.toLowerCase().includes('lisinopril')) || (item.name && item.name.toLowerCase().includes('losartan')) || (item.name && item.name.toLowerCase().includes('pressure'))) {
-          categoryPill = `<span class="bg-blue-100 text-blue-900 border border-blue-300 text-[10px] sm:text-[11px] font-black px-2.5 py-0.5 rounded-lg flex items-center gap-1 shadow-2xs"><i data-lucide="heart-pulse" class="w-3 h-3 text-blue-700"></i> 🩺 High Blood Pressure</span>`;
+        const lowerName = (item.name || '').toLowerCase();
+        if (item.category === 'sugar' || lowerName.includes('metformin') || lowerName.includes('glimepiride') || lowerName.includes('sugar')) {
+          categoryPill = '<span class="bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold px-2 py-0.5 rounded-md inline-flex items-center gap-1"><i data-lucide="activity" class="w-3 h-3 text-amber-600"></i> Blood Sugar</span>';
+        } else if (item.category === 'bp' || lowerName.includes('amlodipine') || lowerName.includes('lisinopril') || lowerName.includes('losartan') || lowerName.includes('pressure')) {
+          categoryPill = '<span class="bg-blue-50 text-blue-800 border border-blue-200 text-[10px] font-semibold px-2 py-0.5 rounded-md inline-flex items-center gap-1"><i data-lucide="heart-pulse" class="w-3 h-3 text-blue-600"></i> Blood Pressure</span>';
         } else {
-          categoryPill = `<span class="bg-slate-100 text-slate-800 border border-slate-300 text-[10px] sm:text-[11px] font-black px-2.5 py-0.5 rounded-lg flex items-center gap-1 shadow-2xs"><i data-lucide="pill" class="w-3 h-3 text-slate-600"></i> Daily Medication</span>`;
+          categoryPill = '<span class="bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-semibold px-2 py-0.5 rounded-md inline-flex items-center gap-1"><i data-lucide="pill" class="w-3 h-3 text-slate-500"></i> Daily Medication</span>';
         }
 
         const isMorning = item.time && (item.time.includes('AM') || item.time.includes('08:') || item.time.includes('09:'));
-        const timeIcon = isMorning ? '🌅' : '🌙';
+        const timeIconName = isMorning ? 'sunrise' : 'moon';
 
         if (item.status === 'verified') {
-          statusBadge = `<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] sm:text-xs font-extrabold px-3 py-1 rounded-full flex items-center gap-1"><i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-600"></i> Done (${item.verifiedAt || 'Taken'})</span>`;
+          statusBadge = `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold px-2.5 py-1 rounded-full inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> Taken (${escapeHtml(item.verifiedAt || 'Done')})</span>`;
           actionBtn = `
             <div class="flex items-center gap-1.5">
-              <button onclick="viewProofForMed('${item.name}')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold px-3 py-1.5 rounded-xl transition-all flex items-center gap-1 border border-slate-300"><i data-lucide="eye" class="w-3.5 h-3.5 text-blue-600"></i> View Proof</button>
-              <button onclick="deleteMedication('${item.id}')" class="text-xs text-rose-600 hover:text-rose-800 p-1.5 hover:bg-rose-50 rounded-lg transition-all" title="Remove medication"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              <button onclick="viewProofForMed('${safeNameAttr}')" class="text-xs bg-white hover:bg-slate-100 text-slate-800 font-semibold px-3 py-1.5 rounded-lg transition-colors inline-flex items-center gap-1.5 border border-slate-200 cursor-pointer"><i data-lucide="eye" class="w-3.5 h-3.5 text-blue-600"></i> View Proof</button>
+              <button onclick="deleteMedication('${safeIdAttr}')" class="text-xs text-slate-400 hover:text-rose-600 p-1.5 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer" title="Remove medication"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
             </div>
           `;
         } else if (item.status === 'missed') {
-          statusBadge = `<span class="bg-rose-100 text-rose-800 border border-rose-300 text-[11px] sm:text-xs font-extrabold px-3 py-1 rounded-full flex items-center gap-1"><i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-rose-600"></i> Overdue</span>`;
+          statusBadge = '<span class="bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-semibold px-2.5 py-1 rounded-full inline-flex items-center gap-1"><i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-rose-600"></i> Overdue</span>';
           actionBtn = `
             <div class="flex items-center gap-1.5">
-              <button onclick="triggerDoseAlarm('${item.name} - ${item.dosage}', '${item.time}')" class="text-xs bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-3.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 shadow-sm active:scale-95"><i data-lucide="bell" class="w-3.5 h-3.5 animate-pulse"></i> Take Now</button>
-              <button onclick="deleteMedication('${item.id}')" class="text-xs text-rose-600 hover:text-rose-800 p-1.5 hover:bg-rose-50 rounded-lg transition-all" title="Remove medication"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              <button onclick="triggerDoseAlarm('${safeNameAttr} - ${safeDosageAttr}', '${safeTimeAttr}')" class="text-xs bg-rose-600 hover:bg-rose-700 text-white font-semibold px-3.5 py-1.5 rounded-lg transition-colors inline-flex items-center gap-1.5 shadow-xs cursor-pointer"><i data-lucide="bell" class="w-3.5 h-3.5"></i> Take Now</button>
+              <button onclick="deleteMedication('${safeIdAttr}')" class="text-xs text-slate-400 hover:text-rose-600 p-1.5 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer" title="Remove medication"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
             </div>
           `;
         } else {
-          statusBadge = `<span class="bg-amber-100 text-amber-800 border border-amber-300 text-[11px] sm:text-xs font-extrabold px-3 py-1 rounded-full flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-amber-600"></i> Scheduled</span>`;
+          statusBadge = '<span class="bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold px-2.5 py-1 rounded-full inline-flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-amber-600"></i> Scheduled</span>';
           actionBtn = `
             <div class="flex items-center gap-1.5">
-              <button onclick="triggerDoseAlarm('${item.name} - ${item.dosage}', '${item.time}')" class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-black px-4 py-2 rounded-xl shadow-sm transition-all flex items-center gap-1.5 active:scale-95">
-                <i data-lucide="check" class="w-4 h-4"></i> Take Medicine
+              <button onclick="triggerDoseAlarm('${safeNameAttr} - ${safeDosageAttr}', '${safeTimeAttr}')" class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3.5 py-1.5 rounded-lg shadow-xs transition-colors inline-flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i> Take Medicine
               </button>
-              <button onclick="deleteMedication('${item.id}')" class="text-xs text-slate-400 hover:text-rose-600 p-1.5 hover:bg-rose-50 rounded-lg transition-all" title="Remove medication"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              <button onclick="deleteMedication('${safeIdAttr}')" class="text-xs text-slate-400 hover:text-rose-600 p-1.5 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer" title="Remove medication"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
             </div>
           `;
         }
 
+        const cardStyle = item.status === 'verified'
+          ? 'border-emerald-200 bg-emerald-50/40'
+          : item.status === 'missed'
+            ? 'border-rose-200 bg-rose-50/30'
+            : 'border-slate-200 bg-slate-50/70 hover:border-slate-300';
+
+        const iconBoxStyle = item.status === 'verified'
+          ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
+          : item.category === 'sugar'
+            ? 'bg-amber-50 text-amber-700 border-amber-200'
+            : 'bg-blue-50 text-blue-700 border-blue-200';
+
         return `
-          <div class="p-4 sm:p-5 rounded-2xl border-2 ${item.status === 'verified' ? 'border-emerald-300 bg-emerald-50/40' : item.category === 'sugar' ? 'border-amber-200/90 bg-white hover:border-amber-400' : 'border-blue-200/90 bg-white hover:border-blue-400'} shadow-sm transition-all space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <div class="flex items-start sm:items-center space-x-3">
-                <div class="p-2.5 sm:p-3 ${item.status === 'verified' ? 'bg-emerald-100 text-emerald-700 border border-emerald-300' : item.category === 'sugar' ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-blue-100 text-blue-700 border border-blue-300'} rounded-2xl shrink-0 shadow-2xs">
-                  <i data-lucide="${item.category === 'sugar' ? 'activity' : 'pill'}" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+          <div class="p-4 rounded-xl border ${cardStyle} shadow-xs transition-all space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+              <div class="flex items-start space-x-3">
+                <div class="p-2.5 ${iconBoxStyle} border rounded-xl shrink-0">
+                  <i data-lucide="${item.category === 'sugar' ? 'activity' : 'pill'}" class="w-5 h-5"></i>
                 </div>
                 <div>
                   <div class="flex flex-wrap items-center gap-2 mb-1">
-                    <h4 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">${item.name}</h4>
-                    <span class="text-xs sm:text-sm font-extrabold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">${item.dosage}</span>
+                    <h4 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight">${escapeHtml(item.name)}</h4>
+                    <span class="text-xs font-semibold text-slate-700 bg-white px-2 py-0.5 rounded-md border border-slate-200">${escapeHtml(item.dosage)}</span>
                     ${categoryPill}
                   </div>
-                  <p class="text-xs sm:text-sm text-slate-600 font-semibold leading-relaxed">${item.instructions}</p>
+                  <p class="text-xs text-slate-600 font-medium leading-relaxed">${escapeHtml(item.instructions || 'Take as prescribed.')}</p>
                 </div>
               </div>
-              <div class="self-start sm:self-auto shrink-0">${statusBadge}</div>
+              <div class="self-start shrink-0">${statusBadge}</div>
             </div>
 
-            <div class="flex items-center justify-between pt-3 border-t border-slate-200/80 text-xs sm:text-sm text-slate-600">
-              <div class="flex items-center gap-1.5 font-bold">
-                <span>Default Timing:</span>
-                <span class="bg-slate-100 text-slate-900 font-black px-2.5 py-1 rounded-lg border border-slate-200 flex items-center gap-1">
-                  <span>${timeIcon}</span>
-                  <span>${item.time}</span>
-                  ${item.period ? `<span class="text-slate-500 font-medium text-xs">(${item.period})</span>` : ''}
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200/80 text-xs text-slate-600">
+              <div class="flex items-center gap-1.5 font-medium">
+                <span class="text-slate-500">Scheduled:</span>
+                <span class="bg-white text-slate-900 font-semibold px-2.5 py-1 rounded-lg border border-slate-200 inline-flex items-center gap-1.5">
+                  <i data-lucide="${timeIconName}" class="w-3.5 h-3.5 text-slate-500"></i>
+                  <span>${escapeHtml(item.time)}</span>
+                  ${item.period ? `<span class="text-slate-400 font-normal">(${escapeHtml(item.period)})</span>` : ''}
                 </span>
               </div>
               <div>${actionBtn}</div>
@@ -4099,6 +4300,7 @@
           renderCaregiverMedications();
           updateAdherenceMetrics();
           renderCaregiverLogs();
+          renderPatientRecentActivity();
           renderPhotoGallery();
 
           setTimeout(() => {
@@ -4222,6 +4424,7 @@
         await refreshBackendData();
         renderSchedule();
         renderCaregiverMedications();
+        renderPatientRecentActivity();
         updateAdherenceMetrics();
       } catch (err) {
         alert(err.message || 'Could not remove medication.');
@@ -4322,8 +4525,14 @@
     }
 
     function viewProofForMed(medName) {
-      switchView('caregiver');
-      openProofInspector(state.photoProofs[0]?.id || 'p1');
+      const patientPhotos = (state.photoProofs || []).filter(p => !p.patientId || p.patientId === state.activePatientId);
+      const target = (medName || '').trim().toLowerCase();
+      const matched = patientPhotos.find(p => p.med && p.med.toLowerCase().includes(target)) || patientPhotos[0];
+      if (!matched) {
+        alert('No verification photo captured for this dose yet.');
+        return;
+      }
+      openProofInspector(matched.id);
     }
 
     // Update Adherence Progress
@@ -4333,6 +4542,8 @@
       const missedCount = currentSchedules.filter(s => s.status === 'missed').length;
       const totalCount = currentSchedules.length;
       const percent = totalCount > 0 ? Math.round((verifiedCount / totalCount) * 100) : 0;
+      const nextPending = currentSchedules.find(s => s.status === 'pending' || s.status === 'missed');
+      const familyContactsCount = state.isAuthenticated ? (state.familyMembers || []).length : 0;
 
       const counter = document.getElementById('adherence-counter');
       const circle = document.getElementById('adherence-circle');
@@ -4340,11 +4551,21 @@
       const metricPercent = document.getElementById('metric-adherence-percent');
       const metricMissed = document.getElementById('metric-alerts-missed');
 
+      const pAdherence = document.getElementById('patient-metric-adherence');
+      const pVerified = document.getElementById('patient-metric-verified');
+      const pNextTime = document.getElementById('patient-metric-next-time');
+      const pFamilyCount = document.getElementById('patient-metric-family-count');
+
       if (counter) counter.innerText = `${verifiedCount} of ${totalCount} Taken`;
       if (circle) circle.innerText = `${percent}%`;
       if (metricVerified) metricVerified.innerText = `${verifiedCount} / ${totalCount}`;
       if (metricPercent) metricPercent.innerText = `${percent}%`;
       if (metricMissed) metricMissed.innerText = `${missedCount}`;
+
+      if (pAdherence) pAdherence.innerText = `${percent}%`;
+      if (pVerified) pVerified.innerText = `${verifiedCount} / ${totalCount}`;
+      if (pNextTime) pNextTime.innerText = nextPending ? nextPending.time : (totalCount > 0 ? 'All Done' : '--');
+      if (pFamilyCount) pFamilyCount.innerText = `${familyContactsCount} Connected`;
     }
 
     // Accessibility Font Scaling
